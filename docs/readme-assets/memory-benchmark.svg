@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 270" width="100%" role="img" aria-label="Comparativa de consumo de memoria RAM en móviles">
+  <defs>
+    <linearGradient id="cardBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#07110d" />
+      <stop offset="100%" stop-color="#0b1c15" />
+    </linearGradient>
+    <linearGradient id="badBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8f241c" />
+      <stop offset="100%" stop-color="#ef5a4a" />
+    </linearGradient>
+    <linearGradient id="goodBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#15804f" />
+      <stop offset="100%" stop-color="#3df59b" />
+    </linearGradient>
+    <style>
+      .h { font: 800 18px Georgia, serif; fill: #edf2ee; letter-spacing: 1.2px; }
+      .lbl { font: 600 13.5px system-ui, -apple-system, sans-serif; fill: #d7e2dc; }
+      .muted { font: 500 12px system-ui, -apple-system, sans-serif; fill: #8fa69a; }
+      .val-bad { font: 800 14px ui-monospace, SFMono-Regular, Consolas, monospace; fill: #ff8678; }
+      .val-good { font: 800 14px ui-monospace, SFMono-Regular, Consolas, monospace; fill: #55f7a8; }
+      .stat-num { font: 800 26px system-ui, -apple-system, sans-serif; fill: #fae094; }
+      .grow-bad {
+        animation: expandBad 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      .grow-good {
+        animation: expandGood 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      @keyframes expandBad {
+        from { width: 12px; }
+        to { width: 510px; }
+      }
+      @keyframes expandGood {
+        from { width: 4px; }
+        to { width: 22px; }
+      }
+    </style>
+  </defs>
+
+  <rect width="1200" height="270" rx="18" fill="url(#cardBg)" stroke="#e2b049" stroke-opacity="0.26" stroke-width="1.5" />
+
+  <text x="36" y="42" class="h">PRESUPUESTO DE MEMORIA EN CELULARES DE GAMA BAJA (2–4 GB RAM)</text>
+  <text x="36" y="64" class="muted">Medición real de pico JS Heap en Chromium (ego-lite) manteniendo las 41 placas Kintsugi, relieve PBR y escenas 3D</text>
+
+  <!-- Row 1: Reference WebGL -->
+  <g transform="translate(36, 94)">
+    <text x="0" y="16" class="lbl">WebGL Estándar (Mallas en Arrays JS + 16 RenderTargets HalfFloat)</text>
+    <rect x="0" y="26" width="530" height="24" rx="7" fill="#1b1414" stroke="#ef5a4a" stroke-opacity="0.3" />
+    <rect x="0" y="26" width="510" height="24" rx="7" fill="url(#badBar)" class="grow-bad" />
+    <text x="544" y="43" class="val-bad">1,200.76 MB Pico (Cierre OOM en gama baja)</text>
+  </g>
+
+  <!-- Row 2: Our Optimized Engine -->
+  <g transform="translate(36, 172)">
+    <text x="0" y="16" class="lbl">Nuestra Arquitectura (shards.bin cuantizado + Atlas único + 0 RTs extra)</text>
+    <rect x="0" y="26" width="530" height="24" rx="7" fill="#0d2219" stroke="#2fd685" stroke-opacity="0.3" />
+    <rect x="0" y="26" width="22" height="24" rx="6" fill="url(#goodBar)" class="grow-good" />
+    <text x="36" y="43" class="val-good">&lt; 38.00 MB Pico (-96.8% RAM · 60 FPS fluidos)</text>
+  </g>
+
+  <!-- Right KPI Cards -->
+  <g transform="translate(868, 86)">
+    <rect x="0" y="0" width="142" height="72" rx="12" fill="#0f261c" stroke="#e2b049" stroke-opacity="0.35" />
+    <text x="71" y="34" text-anchor="middle" class="stat-num">0 RTs</text>
+    <text x="71" y="54" text-anchor="middle" class="muted">En Tier Móvil Bajo</text>
+
+    <rect x="156" y="0" width="142" height="72" rx="12" fill="#0f261c" stroke="#2fd685" stroke-opacity="0.35" />
+    <text x="227" y="34" text-anchor="middle" class="stat-num" fill="#59f3a6">0% GPU</text>
+    <text x="227" y="54" text-anchor="middle" class="muted">Loop Bajo Demanda</text>
+
+    <rect x="0" y="84" width="298" height="64" rx="12" fill="#141e19" stroke="#ffffff" stroke-opacity="0.12" />
+    <text x="149" y="111" text-anchor="middle" style="font: 700 13px system-ui, sans-serif; fill: #edf2ee;">
+      Streaming de Escenas de Combate (12 Huesos)
+    </text>
+    <text x="149" y="131" text-anchor="middle" class="muted">
+      Hidrata solo el elenco del dominio en primer plano (&lt; 2 MB)
+    </text>
+  </g>
+</svg>

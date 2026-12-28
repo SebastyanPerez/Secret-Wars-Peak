@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="100%" role="img" aria-label="Battleworld: Atlas Kintsugi 3D">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#030706" />
+      <stop offset="50%" stop-color="#081a13" />
+      <stop offset="100%" stop-color="#040a08" />
+    </linearGradient>
+    <radialGradient id="doomAura" cx="76%" cy="50%" r="42%">
+      <stop offset="0%" stop-color="#2fd685" stop-opacity="0.28" />
+      <stop offset="48%" stop-color="#e2b049" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#040a08" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="planetOcean" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#1c5c54" />
+      <stop offset="55%" stop-color="#0b2d2a" />
+      <stop offset="100%" stop-color="#041310" />
+    </radialGradient>
+    <linearGradient id="goldVein" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff0b8" />
+      <stop offset="45%" stop-color="#e2b049" />
+      <stop offset="100%" stop-color="#9e6d14" />
+    </linearGradient>
+    <linearGradient id="porcelain" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f3ede0" />
+      <stop offset="100%" stop-color="#cfc5b1" />
+    </linearGradient>
+    <filter id="glowGold" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="3.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <clipPath id="globeClip">
+      <circle cx="915" cy="210" r="142" />
+    </clipPath>
+    <style>
+      .title { font: 800 48px Georgia, 'Times New Roman', serif; letter-spacing: 3px; fill: #f3f6f4; }
+      .eyebrow { font: 700 12px system-ui, -apple-system, sans-serif; letter-spacing: 3.2px; fill: #e2b049; }
+      .sub { font: 400 16px system-ui, -apple-system, sans-serif; fill: #a7bab0; }
+      .pill-txt { font: 700 11.5px system-ui, -apple-system, sans-serif; letter-spacing: 0.8px; }
+      .domain-lbl { font: 700 10px system-ui, -apple-system, sans-serif; fill: #fff6dc; letter-spacing: 0.6px; }
+      .vein-flow {
+        stroke-dasharray: 26 14;
+        animation: flowGold 5s linear infinite;
+      }
+      .ring-spin {
+        transform-origin: 915px 210px;
+        animation: spinSlow 36s linear infinite;
+      }
+      .ring-spin-rev {
+        transform-origin: 915px 210px;
+        animation: spinRev 24s linear infinite;
+      }
+      .float-globe {
+        animation: floatY 5.5s ease-in-out infinite;
+      }
+      .pulse-dot {
+        animation: pulseGlow 2.4s ease-in-out infinite;
+      }
+      @keyframes flowGold {
+        from { stroke-dashoffset: 160; }
+        to { stroke-dashoffset: 0; }
+      }
+      @keyframes spinSlow {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      @keyframes spinRev {
+        from { transform: rotate(360deg); }
+        to { transform: rotate(0deg); }
+      }
+      @keyframes floatY {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-7px); }
+      }
+      @keyframes pulseGlow {
+        0%, 100% { opacity: 0.45; }
+        50% { opacity: 1; }
+      }
+    </style>
+  </defs>
+
+  <!-- Backdrop -->
+  <rect width="1200" height="420" rx="22" fill="url(#bg)" />
+  <rect width="1200" height="420" rx="22" fill="url(#doomAura)" />
+  <rect x="1.5" y="1.5" width="1197" height="417" rx="20.5" fill="none" stroke="#e2b049" stroke-opacity="0.28" stroke-width="1.5" />
+
+  <!-- Subtle Starfield -->
+  <g fill="#fae094">
+    <circle cx="90" cy="54" r="1.3" class="pulse-dot" />
+    <circle cx="340" cy="42" r="1.1" opacity="0.5" />
+    <circle cx="620" cy="68" r="1.5" class="pulse-dot" />
+    <circle cx="710" cy="340" r="1.2" opacity="0.45" />
+    <circle cx="1130" cy="74" r="1.6" class="pulse-dot" />
+    <circle cx="1095" cy="355" r="1.2" opacity="0.6" />
+    <circle cx="770" cy="95" r="1.1" opacity="0.5" />
+  </g>
+
+  <!-- Left Editorial Copy -->
+  <g transform="translate(64, 82)">
+    <rect x="0" y="-22" width="292" height="26" rx="13" fill="#10291f" stroke="#2fd685" stroke-opacity="0.45" />
+    <circle cx="16" cy="-9" r="4" fill="#2fd685" class="pulse-dot" />
+    <text x="30" y="-5" class="eyebrow">SECRET WARS · DOOMSDAY · WEBGL2</text>
+
+    <text x="0" y="54" class="title">BATTLEWORLD</text>
+    <text x="2" y="86" style="font: 700 20px Georgia, serif; fill: #e2b049; letter-spacing: 1.6px;">
+      ATLAS KINTSUGI 3D · MÓVIL ULTRA-LIGERO &amp; DESKTOP PWA
+    </text>
+
+    <text x="2" y="128" class="sub">Un planeta roto en 41 dominios, El Escudo y Knowhere, cosido con oro fundido</text>
+    <text x="2" y="152" class="sub">por el Dios Emperador Doom. Reingeniería completa desde cero para volar en</text>
+    <text x="2" y="176" class="sub">celulares de gama baja (&lt; 38 MB RAM) con la misma calidad visual de escritorio.</text>
+
+    <!-- Feature Metric Pills -->
+    <g transform="translate(0, 212)">
+      <rect x="0" y="0" width="158" height="36" rx="10" fill="#0d241b" stroke="#2fd685" stroke-opacity="0.6" />
+      <text x="79" y="22" text-anchor="middle" class="pill-txt" fill="#59f3a6">-96.8% RAM (&lt; 38 MB)</text>
+
+      <rect x="170" y="0" width="154" height="36" rx="10" fill="#1a1810" stroke="#e2b049" stroke-opacity="0.6" />
+      <text x="247" y="22" text-anchor="middle" class="pill-txt" fill="#fae094">42 TERRITORIOS 3D</text>
+
+      <rect x="336" y="0" width="156" height="36" rx="10" fill="#0e1e26" stroke="#38bdf8" stroke-opacity="0.55" />
+      <text x="414" y="22" text-anchor="middle" class="pill-txt" fill="#93e2ff">0% GPU EN REPOSO</text>
+
+      <rect x="504" y="0" width="144" height="36" rx="10" fill="#1b1426" stroke="#c084fc" stroke-opacity="0.55" />
+      <text x="576" y="22" text-anchor="middle" class="pill-txt" fill="#e2c4ff">PWA + VERCEL</text>
+    </g>
+  </g>
+
+  <!-- Right Animated 3D Kintsugi Battleworld Globe -->
+  <g class="float-globe">
+    <!-- Orbital Rings -->
+    <circle cx="915" cy="210" r="174" fill="none" stroke="#e2b049" stroke-opacity="0.18" stroke-dasharray="5 9" class="ring-spin" />
+    <circle cx="915" cy="210" r="158" fill="none" stroke="#2fd685" stroke-opacity="0.22" stroke-dasharray="24 14 4 14" class="ring-spin-rev" />
+
+    <!-- Planet Base Sphere -->
+    <circle cx="915" cy="210" r="142" fill="url(#planetOcean)" stroke="url(#goldVein)" stroke-width="2.5" />
+
+    <!-- Clipped Kintsugi Shards & Biomes -->
+    <g clip-path="url(#globeClip)">
+      <!-- Greenland (North Gamma) -->
+      <path d="M825 84 Q915 62 1005 92 L978 134 L860 128 Z" fill="#3a8436" stroke="#e2b049" stroke-width="2.2" />
+      <!-- Doomstadt (Imperial Emerald Center) -->
+      <path d="M862 136 L965 140 L982 212 L912 238 L848 198 Z" fill="#1c573f" stroke="#fae094" stroke-width="2.6" />
+      <!-- Porcelain Sealed Shard (West) -->
+      <path d="M768 145 L854 134 L842 204 L782 236 Z" fill="url(#porcelain)" stroke="#e2b049" stroke-width="2.2" />
+      <!-- Technopolis / 2099 (East) -->
+      <path d="M972 142 L1062 162 L1052 248 L985 216 Z" fill="#9c3528" stroke="#e2b049" stroke-width="2.2" />
+      <!-- Porcelain Sealed Shard (South-West) -->
+      <path d="M786 244 L852 206 L906 244 L872 294 L796 286 Z" fill="url(#porcelain)" stroke="#e2b049" stroke-width="2.2" />
+      <!-- Egyptia / Wastelands (South-East) -->
+      <path d="M916 244 L984 222 L1042 256 L996 300 L908 296 Z" fill="#b87b3e" stroke="#e2b049" stroke-width="2.2" />
+
+      <!-- The Shield Great Wall (South Latitude) -->
+      <path d="M775 304 Q915 282 1055 304 L1055 316 Q915 294 775 316 Z" fill="#cfa25c" stroke="#fff0b8" stroke-width="1.5" />
+      <!-- Deadlands & Perfection Beyond the Shield -->
+      <path d="M785 318 Q915 298 1045 318 L1030 360 L800 360 Z" fill="#3b433f" />
+
+      <!-- Animated Molten Gold Kintsugi Seams -->
+      <path
+        d="M858 132 L846 202 L912 241 L984 215 M912 241 L906 294 M858 132 L968 139"
+        fill="none"
+        stroke="#fff3c4"
+        stroke-width="3"
+        filter="url(#glowGold)"
+        class="vein-flow"
+      />
+
+      <!-- Castle Doom + Yggdrasil Spire Icon -->
+      <polygon points="915,156 907,188 923,188" fill="#52f29c" opacity="0.9" />
+      <circle cx="915" cy="152" r="5" fill="#aefcd0" class="pulse-dot" />
+
+      <!-- Crisp Labels -->
+      <text x="916" y="112" text-anchor="middle" class="domain-lbl">GREENLAND</text>
+      <text x="915" y="205" text-anchor="middle" class="domain-lbl" fill="#9effca">DOOMSTADT</text>
+      <text x="1014" y="198" text-anchor="middle" class="domain-lbl">TECHNOPOLIS</text>
+      <text x="815" y="182" text-anchor="middle" class="domain-lbl" fill="#4b4233">SELLADO</text>
+      <text x="915" y="310" text-anchor="middle" style="font: 800 8.5px system-ui, sans-serif; fill: #231706; letter-spacing: 1.4px;">EL ESCUDO</text>
+    </g>
+
+    <!-- Atmospheric Fresnel Rim -->
+    <circle cx="915" cy="210" r="142" fill="none" stroke="#52f29c" stroke-opacity="0.32" stroke-width="5" />
+
+    <!-- Orbiting Knowhere Celestial Moon (#42) -->
+    <g>
+      <animateTransform
+        attributeName="transform"
+        type="rotate"
+        from="0 915 210"
+        to="360 915 210"
+        dur="28s"
+        repeatCount="indefinite"
+      />
+      <g transform="translate(1078, 126)">
+        <circle cx="0" cy="0" r="16" fill="#8b838f" stroke="#e2b049" stroke-width="1.8" />
+        <circle cx="-5" cy="-2" r="3.5" fill="#1d1822" />
+        <circle cx="5" cy="-2" r="3.5" fill="#ff9d2e" class="pulse-dot" />
+        <rect x="-4" y="5" width="8" height="3" rx="1" fill="#2b2430" />
+        <text x="0" y="-22" text-anchor="middle" style="font: 700 9px system-ui, sans-serif; fill: #fae094; letter-spacing: 0.8px;">KNOWHERE</text>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" width="100%" role="img" aria-label="Design System: Kintsugi Imperial de Doom">
+  <defs>
+    <linearGradient id="dsBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050a08" />
+      <stop offset="100%" stop-color="#0b1a14" />
+    </linearGradient>
+    <linearGradient id="goldShimmer" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#9a6c18" />
+      <stop offset="50%" stop-color="#fff1bd" />
+      <stop offset="100%" stop-color="#e2b049" />
+    </linearGradient>
+    <style>
+      .sec-h { font: 800 20px Georgia, serif; fill: #f3f6f4; letter-spacing: 1.5px; }
+      .card-t { font: 700 12px system-ui, -apple-system, sans-serif; letter-spacing: 1.8px; fill: #e2b049; }
+      .hex { font: 700 11.5px ui-monospace, SFMono-Regular, Consolas, monospace; }
+      .tok { font: 600 11.5px system-ui, -apple-system, sans-serif; }
+      .sub { font: 400 12.5px system-ui, -apple-system, sans-serif; fill: #9eb0a6; }
+      .pulse-seam {
+        stroke-dasharray: 18 10;
+        animation: seamMove 4s linear infinite;
+      }
+      .press-demo {
+        transform-origin: 990px 395px;
+        animation: tapPulse 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      }
+      @keyframes seamMove {
+        from { stroke-dashoffset: 112; }
+        to { stroke-dashoffset: 0; }
+      }
+      @keyframes tapPulse {
+        0%, 65%, 100% { transform: scale(1); }
+        78% { transform: scale(0.965); }
+      }
+    </style>
+  </defs>
+
+  <rect width="1200" height="470" rx="20" fill="url(#dsBg)" stroke="#e2b049" stroke-opacity="0.28" stroke-width="1.5" />
+
+  <!-- Header -->
+  <text x="36" y="42" class="sec-h">DESIGN SYSTEM · «KINTSUGI IMPERIAL DE DOOM» (DUAL THEME &amp; SHADER TOKENS)</text>
+  <line x1="36" y1="56" x2="1164" y2="56" stroke="url(#goldShimmer)" stroke-width="1.6" class="pulse-seam" />
+
+  <!-- PANEL 1: Dark Imperial Palette (Default OLED Battery Saver) -->
+  <g transform="translate(36, 76)">
+    <rect width="548" height="176" rx="14" fill="#091510" stroke="#e2b049" stroke-opacity="0.25" />
+    <text x="20" y="28" class="card-t">01 · TEMA OSCURO IMPERIAL (DEFAULT · AHORRO OLED)</text>
+
+    <!-- Swatch 1 -->
+    <g transform="translate(20, 44)">
+      <rect width="94" height="76" rx="10" fill="#050a08" stroke="#ffffff" stroke-opacity="0.16" />
+      <text x="47" y="44" text-anchor="middle" class="hex" fill="#edf2ee">#050A08</text>
+      <text x="47" y="96" text-anchor="middle" class="tok" fill="#d3dfd8">--bw-bg</text>
+      <text x="47" y="112" text-anchor="middle" class="sub">Abismo</text>
+    </g>
+    <!-- Swatch 2 -->
+    <g transform="translate(124, 44)">
+      <rect width="94" height="76" rx="10" fill="#10211a" stroke="#2fd685" stroke-opacity="0.3" />
+      <text x="47" y="44" text-anchor="middle" class="hex" fill="#edf2ee">#10211A</text>
+      <text x="47" y="96" text-anchor="middle" class="tok" fill="#d3dfd8">--bw-card</text>
+      <text x="47" y="112" text-anchor="middle" class="sub">Latveria</text>
+    </g>
+    <!-- Swatch 3 -->
+    <g transform="translate(228, 44)">
+      <rect width="94" height="76" rx="10" fill="#e2b049" />
+      <text x="47" y="44" text-anchor="middle" class="hex" fill="#171206">#E2B049</text>
+      <text x="47" y="96" text-anchor="middle" class="tok" fill="#fae094">--bw-gold</text>
+      <text x="47" y="112" text-anchor="middle" class="sub">Oro Kintsugi</text>
+    </g>
+    <!-- Swatch 4 -->
+    <g transform="translate(332, 44)">
+      <rect width="94" height="76" rx="10" fill="#2fd685" />
+      <text x="47" y="44" text-anchor="middle" class="hex" fill="#041c10">#2FD685</text>
+      <text x="47" y="96" text-anchor="middle" class="tok" fill="#59f3a6">--bw-emerald</text>
+      <text x="47" y="112" text-anchor="middle" class="sub">Energía Doom</text>
+    </g>
+    <!-- Swatch 5 -->
+    <g transform="translate(436, 44)">
+      <rect width="92" height="76" rx="10" fill="#ef5a4a" />
+      <text x="46" y="44" text-anchor="middle" class="hex" fill="#1f0704">#EF5A4A</text>
+      <text x="46" y="96" text-anchor="middle" class="tok" fill="#ff9488">--bw-danger</text>
+      <text x="46" y="112" text-anchor="middle" class="sub">Frente Fuego</text>
+    </g>
+  </g>
+
+  <!-- PANEL 2: Parchment Editorial Palette -->
+  <g transform="translate(616, 76)">
+    <rect width="548" height="176" rx="14" fill="#efe6d5" stroke="#9a6c18" stroke-opacity="0.45" />
+    <text x="20" y="28" style="font: 700 12px system-ui, sans-serif; letter-spacing: 1.8px; fill: #7a520c;">
+      02 · TEMA PERGAMINO REAL (EDITORIAL CÓMIC / PORCELANA)
+    </text>
+
+    <g transform="translate(20, 44)">
+      <rect width="118" height="76" rx="10" fill="#f6efe1" stroke="#9a6c18" stroke-opacity="0.3" />
+      <text x="59" y="44" text-anchor="middle" class="hex" fill="#17231d">#F6EFE1</text>
+      <text x="59" y="96" text-anchor="middle" class="tok" fill="#17231d">Porcelana</text>
+    </g>
+    <g transform="translate(150, 44)">
+      <rect width="118" height="76" rx="10" fill="#e6dcc6" stroke="#9a6c18" stroke-opacity="0.3" />
+      <text x="59" y="44" text-anchor="middle" class="hex" fill="#17231d">#E6DCC6</text>
+      <text x="59" y="96" text-anchor="middle" class="tok" fill="#17231d">Arcilla Cruda</text>
+    </g>
+    <g transform="translate(280, 44)">
+      <rect width="118" height="76" rx="10" fill="#9a6c18" />
+      <text x="59" y="44" text-anchor="middle" class="hex" fill="#fff8ea">#9A6C18</text>
+      <text x="59" y="96" text-anchor="middle" class="tok" fill="#17231d">Oro Bruñido</text>
+    </g>
+    <g transform="translate(410, 44)">
+      <rect width="118" height="76" rx="10" fill="#136f46" />
+      <text x="59" y="44" text-anchor="middle" class="hex" fill="#f0fff7">#136F46</text>
+      <text x="59" y="96" text-anchor="middle" class="tok" fill="#17231d">Esmalte Celadón</text>
+    </g>
+  </g>
+
+  <!-- PANEL 3: Typography Hierarchy -->
+  <g transform="translate(36, 270)">
+    <rect width="368" height="174" rx="14" fill="#091510" stroke="#ffffff" stroke-opacity="0.12" />
+    <text x="20" y="28" class="card-t">03 · TIPOGRAFÍA &amp; ESCALA</text>
+    <text x="20" y="68" style="font: 700 30px Georgia, 'Times New Roman', serif; fill: #f3f6f4; letter-spacing: 1.5px;">
+      Cinzel Display
+    </text>
+    <text x="20" y="90" class="sub">Títulos imperiales de dominios, Barones y actos</text>
+    <text x="20" y="124" style="font: 600 18px system-ui, -apple-system, sans-serif; fill: #edf2ee;">
+      Plus Jakarta Sans · 16px Base
+    </text>
+    <text x="20" y="148" class="sub">Lectura limpia sin auto-zoom en iOS · Numerales tabulares</text>
+  </g>
+
+  <!-- PANEL 4: 3 Planet Shader Looks -->
+  <g transform="translate(424, 270)">
+    <rect width="368" height="174" rx="14" fill="#091510" stroke="#ffffff" stroke-opacity="0.12" />
+    <text x="20" y="28" class="card-t">04 · MODOS DE SHADER 3D EN VIVO</text>
+
+    <g transform="translate(20, 48)">
+      <circle cx="48" cy="44" r="34" fill="#ddd4c2" stroke="#e2b049" stroke-width="3" />
+      <path d="M22 40 L48 52 L76 34" fill="none" stroke="#fff0b8" stroke-width="2.4" />
+      <text x="48" y="102" text-anchor="middle" class="tok" fill="#fae094">Kintsugi</text>
+    </g>
+
+    <g transform="translate(136, 48)">
+      <circle cx="48" cy="44" r="34" fill="#081e18" stroke="#38bdf8" stroke-width="2.5" />
+      <circle cx="38" cy="40" r="3" fill="#2fd685" />
+      <circle cx="58" cy="52" r="2.5" fill="#fb923c" />
+      <circle cx="52" cy="30" r="2" fill="#2fd685" />
+      <text x="48" y="102" text-anchor="middle" class="tok" fill="#93e2ff">Cine Doomsday</text>
+    </g>
+
+    <g transform="translate(252, 48)">
+      <circle cx="48" cy="44" r="34" fill="#3f8a42" stroke="#111614" stroke-width="3" />
+      <path d="M26 26 L56 36 L64 66" fill="none" stroke="#f5c443" stroke-width="2.5" />
+      <text x="48" y="102" text-anchor="middle" class="tok" fill="#7cf39b">Cómic 2015</text>
+    </g>
+  </g>
+
+  <!-- PANEL 5: Interactive Motion & Mobile-Native Controls -->
+  <g transform="translate(812, 270)">
+    <rect width="352" height="174" rx="14" fill="#091510" stroke="#ffffff" stroke-opacity="0.12" />
+    <text x="20" y="28" class="card-t">05 · INTERACCIÓN &amp; MOTION</text>
+    <text x="20" y="54" class="sub">• Curva: cubic-bezier(0.22, 1, 0.36, 1)</text>
+    <text x="20" y="74" class="sub">• Targets táctiles &gt;= 44px · scale(0.965)</text>
+    <text x="20" y="94" class="sub">• 100dvh + safe-area-inset + 0 tap flash</text>
+
+    <g class="press-demo">
+      <rect x="20" y="112" width="312" height="42" rx="11" fill="#143628" stroke="#e2b049" stroke-width="1.6" />
+      <text x="176" y="138" text-anchor="middle" style="font: 700 13px system-ui, sans-serif; fill: #fae094; letter-spacing: 0.8px;">
+        ROMPER LOS 41 SELLOS · FEEDBACK 120ms
+      </text>
+    </g>
+  </g>
+</svg>
