@@ -1,0 +1,109 @@
+# Plan Maestro de Ingeniería y Testing — Battleworld Web App
+
+> **Objetivo central:** Construir el atlas 3D interactivo definitivo de **Battleworld** (*Secret Wars* 2015 / *Avengers: Doomsday*), combinando la estética **Kintsugi de porcelana y oro + mini-dioramas 3D animados** con un presupuesto de memoria extremo para **celulares de gama baja (`< 38 MB` JS Heap / `< 26 MB` VRAM)**, experiencia completa de **Web App de Escritorio (PWA instalable)** y despliegue estático en **Vercel Edge CDN**.
+
+---
+
+## Estado Actual del Desarrollo
+
+- [x] **Fase 1:** Fundación del Proyecto, Perfiles de Hardware (`Low` / `Mid` / `Ultra`), Estado con Signals, PWA y Configuración Vercel (`10/10` tests en verde).
+- [x] **Fase 2:** Base de Datos Canónica Completa — 41 Dominios + El Escudo + Knowhere, Perfiles Marvel OHOTMU (1–7), Filtro Anti-Spoilers y Lore Diferido (`7/7` tests en verde).
+- [ ] **Fase 3:** Pipeline Offline de Pre-Horneado (`field.bin`, Placas Kintsugi `shards.bin`, Atlas de Materiales `.webp` y 42 Mini-Islas 2.5D).
+- [ ] **Fase 4:** Motor 3D Core — Globo Kintsugi, Morphing Globo 3D ↔ Mapa Plano y 3 Apariencias Visuales (*Kintsugi*, *Cine*, *Cómic*).
+- [ ] **Fase 5:** Monumentos 3D Instanciados (`InstancedMesh`), El Escudo, Knowhere y Arcos Dorados de Facción.
+- [ ] **Fase 6:** Mini-Escenas Vivas de Combate por Streaming (*Pool* reciclable de 12 huesos bajo demanda).
+- [ ] **Fase 7:** Interfaz Adaptativa Dual — Cockpit de Escritorio + Bottom Sheet Táctil Móvil + Catálogo de Islas.
+- [ ] **Fase 8:** Dossier con Radar SVG OHOTMU + Arena «Choque de Dominios 1v1» (*Lazy*) + Recorrido Guiado de 6 Actos (*Lazy*).
+- [ ] **Fase 9:** Paleta de Comandos de Escritorio (`Ctrl + K`), Sintetizador WebAudio Kintsugi (`0 KB` MP3) y Modal de Créditos.
+- [ ] **Fase 10:** Auditoría E2E de Memoria en Vivo, Gate de Presupuesto de Producción y Despliegue en Vercel.
+
+---
+
+## 1. Stack Tecnológico Seleccionado
+
+| Capa | Tecnología | Peso Cliente | Justificación Técnica |
+| :--- | :--- | ---: | :--- |
+| **Bundler & Tipado** | **Vite 6 + TypeScript 5 (`strict`)** | `0 KB` | *Code-splitting* automático con `import()` dinámico para módulos secundarios y compilación estática óptima para Vercel. |
+| **UI Reactiva** | **Preact + `@preact/signals`** | `~5.5 KB` | Ergonomía completa de `.tsx` pesando 30× menos que React/Next.js; actualizaciones directas al DOM sin despertar al *Garbage Collector* durante el render 3D. |
+| **Estilos & Layout** | **Tailwind CSS v4 + CSS Custom Properties** | `0 KB JS` | Soporta layout dual (**Cockpit en PC** / **Bottom Sheet en móvil**), reglas *mobile-native* (`100dvh`, `safe-area-inset`, `overscroll-behavior`) y temas **Oscuro Imperial Doom** / **Pergamino Claro**. |
+| **Iconos** | **`lucide-preact` + SVG propios** | `~2–4 KB` | *Tree-shaking* completo y nitidez vectorial sin texturas extra. |
+| **Motor 3D** | **`three` (ES Modules) + Shaders GLSL** | `~145 KB gz` | Motor imperativo desacoplado de la UI: *zero-allocation loop*, buffers cuantizados (`Int16`/`Uint8`), `InstancedMesh` y *on-demand rendering* (`0% GPU` en reposo). |
+| **Pre-Horneado Offline** | **Node.js + `sharp` + `worker_threads`** | `0 KB` (build) | Pre-calcula mallas, campos de distancia, atlas de materiales y recortes 2.5D antes del deploy para eliminar cálculos pesados en el teléfono. |
+| **PWA** | **`vite-plugin-pwa` (Workbox)** | `~3 KB` | Instalable como aplicación nativa en Windows, macOS, Android e iOS con caché selectivo offline. |
+| **Testing** | **`Vitest` + `@testing-library/preact` + `happy-dom`** | `0 KB` (test) | Cada fase incluye su propia suite automatizada `.test.ts` / `.test.tsx` obligatoria. |
+
+---
+
+## 2. Arquitectura del Sistema
+
+```mermaid
+flowchart LR
+    subgraph Offline["1. Build Pipeline Offline (Node + Sharp)"]
+        S1["bake-geography.mjs (41 dominios + Escudo + mar)"]
+        S2["bake-shards.mjs (Malla Kintsugi cuantizada shards.bin)"]
+        S3["bake-textures.mjs (Atlas 4x4 WebP + Relief/AO + Luces)"]
+        S4["bake-pieces.mjs (42 mini-islas 2.5D WebP)"]
+    end
+
+    subgraph Engine["2. Motor 3D Desacoplado (src/engine/)"]
+        E1["HardwareProfiler (Tier Low / Mid / Ultra)"]
+        E2["BattleworldGlobe (Kintsugi + Morph Globo/Plano + 3 Looks)"]
+        E3["InstancedMonuments (<= 10 draw calls para todo el planeta)"]
+        E4["ActorScenePool (Streaming de pelea 12-huesos solo en zoom activo)"]
+        E5["FactionArcs3D (Arcos luminosos entre dominios)"]
+    end
+
+    subgraph UI["3. App Web Reactiva (Preact + Signals)"]
+        U1["Shell Adaptativo (Cockpit PC / Bottom Sheet Móvil)"]
+        U2["Catálogo 42 Islas + Buscador + Puerta Anti-Spoilers + Calendario"]
+        U3["Dossier del Dominio + Radar SVG OHOTMU + Chips Vecinos"]
+        U4["Lazy Chunks: Arena 1v1 + Recorrido 6 Actos + Ctrl+K + WebAudio"]
+    end
+
+    Offline -->|"Binarios y WebP en public/"| Engine
+    Offline -->|"Mini-islas 2.5D"| UI
+    Engine <-->|"Signals reactivas"| UI
+```
+
+---
+
+## 3. Desglose Detallado de las 10 Fases y sus Pruebas
+
+### Fase 1: Fundación, Perfilador de Hardware y Configuración Vercel + PWA ✅
+- **Implementado en:** `src/engine/HardwareProfiler.ts`, `src/state/appState.ts`, `src/styles/app.css`, `vite.config.ts`, `vercel.json`.
+- **Cobertura de tests (`tests/phase1-foundation.test.tsx`):** Clasificación automática de GPUs móviles gama baja (`Mali-G52`, `Adreno 610`, `<= 4 GB RAM`, *software rasterizers*) frente a PC Desktop (`Ultra`), monitor adaptativo de FPS, persistencia de sellos Kintsugi y serialización bidireccional de *deep-links*.
+
+### Fase 2: Base de Datos Canónica de los 42 Territorios ✅
+- **Implementado en:** `src/data/types.ts`, `src/data/domains.ts`, `src/data/extendedLore.ts`.
+- **Cobertura de tests (`tests/phase2-canon-data.test.ts`):** Verificación de los 41 dominios numerados + *Knowhere* (`#42`), simetría del 100% en fronteras vecinas, cobertura exacta de los 13 capítulos del calendario, rangos OHOTMU `1..7`, motor táctico 1v1 y bloqueo estricto de spoilers de *Avengers: Doomsday*.
+
+### Fase 3: Pipeline Offline de Pre-Horneado (`field.bin`, `shards.bin`, Atlas e Islas)
+- **A construir:** Generadores offline en `scripts/bake/` y decodificador zero-copy `src/engine/GeoFieldLoader.ts`.
+- **Test obligatorio (`tests/phase3-baked-assets.test.ts`):** Validación de integridad binaria sin `NaN`, cobertura de los 41 dominios superficiales, *picking* `domainAt(lon, lat)` en `< 0.01 ms` y verificación de presupuesto máximo de peso de archivos.
+
+### Fase 4: Motor 3D Core — Globo Kintsugi, Mapa Plano y 3 Apariencias
+- **A construir:** `BattleworldEngine.ts`, `GlobeCamera.ts` y shaders GLSL (`shards`, `ocean`, `atmosphere`) con morphing continuo Globo ↔ Mapa Plano (`uFlat`), cocción cerámica al romper sellos, 3 estilos (*Kintsugi*, *Cine*, *Cómic*) y *On-Demand Render Loop*.
+- **Test obligatorio (`tests/phase4-globe-engine.test.ts`):** Proyección esférica/ovalada, *picking* en globo y plano, transiciones de sellos, `camera.setViewOffset` para paneles abiertos y `dispose()` sin fugas.
+
+### Fase 5: Monumentos 3D Instanciados, El Escudo, Knowhere y Arcos de Facción
+- **A construir:** `InstancedMonuments.ts` (Castillo Doom + Yggdrasil, volcanes, pirámides, torres Stark, saloon 1872, Centinela, muralla de El Escudo con torreones), `KnowhereMoon.ts` y `FactionArcs3D.ts`.
+- **Test obligatorio (`tests/phase5-monuments-and-arcs.test.ts`):** Límite estricto de *draw calls* (`<= 12`), orientación sobre normales locales, morphing en vista plana y geometría de arcos Bezier.
+
+### Fase 6: Mini-Escenas Vivas de Combate por Streaming
+- **A construir:** `ActorScenePool.ts` con esqueleto procedural de 12 huesos por textura (`uBones`) que hidrata únicamente la pelea del territorio enfocado (*Steve Rogers vs Red King*, *Corte de Doom*, *Caballeros de Khonshu*, *Horda Zombi*, *Ultrones*, etc.) más etiquetas flotantes sin solapamiento.
+- **Test obligatorio (`tests/phase6-actor-scenes.test.ts`):** Coreografías de combate, reciclaje de memoria constante tras cambiar 10 veces de territorio y layout de etiquetas 2D.
+
+### Fase 7: Interfaz Adaptativa Dual (Escritorio Cockpit + Móvil Bottom Sheet)
+- **A construir:** Puerta de bienvenida anti-spoilers, *Bottom Sheet* táctil con gestos en móvil, paneles acoplables y *tooltips* en escritorio, catálogo visual con las 42 mini-islas 2.5D, calendario interactivo y switch **Oscuro Imperial ↔ Pergamino Claro**.
+- **Test obligatorio (`tests/phase7-adaptive-ui.test.tsx`):** Flujos de búsqueda, apertura de sellos, navegación entre vecinos y responsividad móvil/escritorio.
+
+### Fase 8: Radar OHOTMU + Arena «Choque de Dominios 1v1» + Recorrido Guiado
+- **A construir:** Componente SVG `OhotmuRadar.tsx`, modal diferido `BattleworldArenaModal.tsx` (comparador 1v1 de Barones/variantes) y `DoomBriefingDirector.tsx` (viaje narrado automático de 6 actos por la creación de Battleworld).
+- **Test obligatorio (`tests/phase8-arena-and-briefing.test.tsx`):** Carga *lazy*, precisión del radar SVG, enfrentamientos 1v1 y controles Play/Pausa/Salto del recorrido guiado.
+
+### Fase 9: Paleta de Comandos (`Ctrl+K`) y Audio Procedural Kintsugi
+- **A construir:** `CommandPalette.tsx` (*lazy*) con atajos de teclado para escritorio y `KintsugiAudio.ts` sintetizado en puro `WebAudio` (`0 KB` de archivos externos).
+- **Test obligatorio (`tests/phase9-command-and-audio.test.tsx`):** Navegación por teclado, ejecución de macros rápidas y síntesis segura de audio con botón *Mute*.
+
+### Fase 10: Auditoría E2E de Memoria y Presupuesto de Producción Vercel
+- **A construir:** Suite `tests/phase10-production-budget.test.ts` sobre `dist/` + auditoría real en navegador midiendo `usedJSHeapSize < 45 MB` en perfil móvil y verificación final de `vercel build`.
