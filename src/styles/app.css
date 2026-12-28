@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+:root,
+html[data-theme="dark"] {
+  --bw-bg: #050a08;
+  --bw-bg-elevated: rgba(10, 22, 17, 0.88);
+  --bw-bg-card: rgba(16, 33, 26, 0.92);
+  --bw-bg-chip: rgba(255, 255, 255, 0.06);
+  --bw-border: rgba(226, 176, 73, 0.24);
+  --bw-border-subtle: rgba(255, 255, 255, 0.1);
+  --bw-ink: #edf2ee;
+  --bw-ink-muted: #9eb0a6;
+  --bw-gold: #e2b049;
+  --bw-gold-bright: #fae094;
+  --bw-emerald: #2fd685;
+  --bw-danger: #ef5a4a;
+  --bw-shadow: 0 18px 46px rgba(0, 0, 0, 0.6);
+  --ease-out-quart: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-theme="parchment"] {
+  --bw-bg: #efe6d5;
+  --bw-bg-elevated: rgba(246, 239, 225, 0.93);
+  --bw-bg-card: rgba(238, 228, 208, 0.96);
+  --bw-bg-chip: rgba(17, 45, 33, 0.08);
+  --bw-border: rgba(154, 108, 24, 0.34);
+  --bw-border-subtle: rgba(20, 38, 30, 0.14);
+  --bw-ink: #17231d;
+  --bw-ink-muted: #4f6258;
+  --bw-gold: #9a6c18;
+  --bw-gold-bright: #7a520c;
+  --bw-emerald: #136f46;
+  --bw-danger: #b8372a;
+  --bw-shadow: 0 14px 36px rgba(28, 22, 12, 0.22);
+}
+
+/* Mobile-native platform baseline */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bw-bg);
+  color: var(--bw-ink);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  overscroll-behavior: none;
+  overflow: hidden;
+}
+
+#app {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  position: relative;
+  overflow: hidden;
+}
+
+.font-display {
+  font-family: "Cinzel", Georgia, serif;
+}
+
+/* Prevent iOS auto-zoom on focus (minimum 16px) */
+input,
+textarea,
+select {
+  font-size: 16px;
+}
+
+/* Eliminate 300ms delay & text selection on interactive controls only */
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+button,
+[role="button"],
+.bw-control,
+.bw-drag-handle {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Immediate press feedback for touch + mouse */
+.bw-btn {
+  transition:
+    transform 120ms var(--ease-out-quart),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.bw-btn:active {
+  transform: scale(0.965);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bw-btn:hover {
+    border-color: var(--bw-gold);
+    background-color: rgba(226, 176, 73, 0.14);
+  }
+}
+
+/* Scrollable drawers/sheets keep native bounce without pulling root */
+.bw-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Safe-area helpers for notched phones & standalone PWA */
+.safe-top {
+  padding-top: max(0.75rem, env(safe-area-inset-top, 0px));
+}
+
+.safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
