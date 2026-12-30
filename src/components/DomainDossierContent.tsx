@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'preact/hooks';
-import { CHAPTER_BY_DOMAIN_ID, DOMAIN_BY_ID, getVisibleDomainPayload } from '../data/domains';
+import {
+  CHAPTER_BY_DOMAIN_ID,
+  DOMAIN_BY_ID,
+  getVisibleDomainPayload,
+  POWER_ORIGIN_COUNTER,
+} from '../data/domains';
 import { DOMAIN_SCENES } from '../data/domainScenes';
 import { loadDomainExtendedLore } from '../data/extendedLore';
 import type { DomainExtendedLore } from '../data/types';
@@ -13,6 +18,7 @@ import {
   planetLook,
   selectedDomainId,
 } from '../state/appState';
+import { OhotmuRadar } from './OhotmuRadar';
 
 const ZONE_LABELS = {
   core: 'Continente Norte',
@@ -29,9 +35,14 @@ interface DomainDossierContentProps {
 export function DomainDossierContent({ domainId, onClose }: DomainDossierContentProps) {
   const rawDomain = DOMAIN_BY_ID.get(domainId);
   const [lore, setLore] = useState<DomainExtendedLore | null>(null);
+  const [variantIdx, setVariantIdx] = useState(0);
 
   const isOpen =
     domainId > 0 && (planetLook.value !== 'kintsugi' || openedDomainIds.value.has(domainId));
+
+  useEffect(() => {
+    setVariantIdx(0);
+  }, [domainId]);
 
   useEffect(() => {
     if (!rawDomain || !isOpen) {
@@ -52,6 +63,9 @@ export function DomainDossierContent({ domainId, onClose }: DomainDossierContent
   const dom = getVisibleDomainPayload(rawDomain, includeSpoilers.value);
   const scene = DOMAIN_SCENES[dom.id];
   const chapter = CHAPTER_BY_DOMAIN_ID.get(dom.id);
+  const allVariants = [dom.champion, ...(dom.altChampions ?? [])];
+  const activeChamp = allVariants[variantIdx] ?? dom.champion;
+  const originColor = POWER_ORIGIN_COUNTER[activeChamp.origin].color;
 
   return (
     <article class="space-y-4 text-left" data-testid="domain-dossier">
@@ -198,15 +212,25 @@ export function DomainDossierContent({ domainId, onClose }: DomainDossierContent
             </section>
           )}
 
-          {/* Champion Summary + Phase 8 Arena 1v1 Trigger */}
-          <section class="rounded-2xl border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-card)] p-3.5 space-y-2">
+          {/* Champion OHOTMU Hexagonal SVG Radar + Baron Variant Switcher + Arena 1v1 Trigger */}
+          <section
+            data-testid="dossier-ohotmu-section"
+            class="rounded-2xl border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-card)] p-3.5 space-y-2.5"
+          >
             <div class="flex items-center justify-between gap-2">
               <div>
-                <span class="block font-mono text-[10px] uppercase text-[var(--bw-gold)]">
-                  Campeón OHOTMU · {dom.champion.origin}
+                <span
+                  class="inline-block font-mono text-[10px] uppercase font-semibold"
+                  style={{ color: originColor }}
+                >
+                  Perfil OHOTMU (1–7) · {activeChamp.origin}
                 </span>
-                <h3 class="text-sm font-bold text-[var(--bw-ink)]">{dom.champion.name}</h3>
-                <p class="text-[11px] text-[var(--bw-ink-muted)]">{dom.champion.title}</p>
+                <h3 class="text-sm font-bold text-[var(--bw-ink)]" data-testid="dossier-champion-name">
+                  {activeChamp.name}
+                </h3>
+                <p class="text-[11px] text-[var(--bw-ink-muted)]">
+                  {activeChamp.title} · {activeChamp.earth}
+                </p>
               </div>
               <button
                 type="button"
@@ -218,12 +242,42 @@ export function DomainDossierContent({ domainId, onClose }: DomainDossierContent
                 }}
                 class="bw-btn shrink-0 h-9 px-3 rounded-xl text-xs font-semibold border border-[var(--bw-border)] text-[var(--bw-gold)]"
               >
-                Duelo 1v1
+                ⚔ Duelo 1v1
               </button>
             </div>
-            <p class="text-[11px] text-[var(--bw-ink-muted)]">
-              <strong class="text-[var(--bw-ink)]">Técnica:</strong> {dom.champion.signatureMove}
+
+            {allVariants.length > 1 && (
+              <div class="flex flex-wrap gap-1" role="group" aria-label="Variantes del campeón">
+                {allVariants.map((variant, idx) => (
+                  <button
+                    key={variant.id}
+                    type="button"
+                    data-testid={`dossier-variant-${idx}`}
+                    aria-pressed={variantIdx === idx}
+                    onClick={() => setVariantIdx(idx)}
+                    class={`bw-btn px-2.5 py-1 rounded-lg text-[11px] border ${
+                      variantIdx === idx
+                        ? 'bg-[var(--bw-gold)] text-[#090c0a] border-[var(--bw-gold)] font-semibold'
+                        : 'bg-[var(--bw-bg-chip)] text-[var(--bw-ink-muted)] border-[var(--bw-border-subtle)]'
+                    }`}
+                  >
+                    {variant.name}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <OhotmuRadar
+              primaryStats={activeChamp.stats}
+              primaryLabel={activeChamp.name}
+              primaryColor={originColor}
+              size={196}
+            />
+
+            <p class="text-[11px] text-[var(--bw-ink-muted)] leading-relaxed">
+              <strong class="text-[var(--bw-ink)]">Técnica insignia:</strong> {activeChamp.signatureMove}
             </p>
+            <p class="text-[11px] text-[var(--bw-ink-muted)] italic">{activeChamp.continuityNote}</p>
           </section>
 
           {/* Extended 2015 Lore */}
