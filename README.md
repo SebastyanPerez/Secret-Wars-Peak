@@ -8,7 +8,7 @@
 [![Vite 6](https://img.shields.io/badge/Vite_6-ES2022-646CFF?style=for-the-badge&logo=vite&logoColor=white)](vite.config.ts)
 [![Preact + Signals](https://img.shields.io/badge/Preact_+_Signals-~5.5_KB-673AB8?style=for-the-badge&logo=preact&logoColor=white)](package.json)
 [![Three.js WebGL2](https://img.shields.io/badge/Three.js-WebGL2_GLSL-049EF4?style=for-the-badge&logo=threedotjs&logoColor=white)](package.json)
-[![Vitest](https://img.shields.io/badge/Tests-17%2F17_Passing-2FD685?style=for-the-badge&logo=vitest&logoColor=050a08)](tests/)
+[![Vitest](https://img.shields.io/badge/Tests-21%2F21_Passing-2FD685?style=for-the-badge&logo=vitest&logoColor=050a08)](tests/)
 [![Vercel Edge](https://img.shields.io/badge/Deploy-Vercel_Edge_PWA-000000?style=for-the-badge&logo=vercel&logoColor=white)](vercel.json)
 
 <p align="center">
@@ -109,8 +109,8 @@ La aplicación adapta automáticamente tanto su interfaz como su presupuesto gr�
 ```mermaid
 flowchart LR
     P1["✅ Fase 1\nBase + Hardware + PWA"] --> P2["✅ Fase 2\nCanon 42 Reinos + OHOTMU"]
-    P2 --> P3["⏳ Fase 3\nHorneado Offline (.bin/WebP)"]
-    P3 --> P4["Fase 4\nGlobo Kintsugi + Plano"]
+    P2 --> P3["✅ Fase 3\nHorneado Offline (.bin/WebP)"]
+    P3 --> P4["⏳ Fase 4\nGlobo Kintsugi + Plano"]
     P4 --> P5["Fase 5\nMonumentos Instanciados"]
     P5 --> P6["Fase 6\nPeleas 12-Huesos Pool"]
     P6 --> P7["Fase 7\nUI Cockpit + Bottom Sheet"]
@@ -123,8 +123,8 @@ flowchart LR
 | :---: | :--- | :--- | :---: |
 | **01** | Fundación Vite 6 + Preact Signals + `HardwareProfiler` + PWA + `vercel.json` | [`tests/phase1-foundation.test.tsx`](tests/phase1-foundation.test.tsx) (`10/10`) | ✅ Lista |
 | **02** | Base Canónica (41 Dominios + Knowhere + OHOTMU 1–7 + Filtro Anti-Spoilers) | [`tests/phase2-canon-data.test.ts`](tests/phase2-canon-data.test.ts) (`7/7`) | ✅ Lista |
-| **03** | Pipeline Offline Node + `sharp` (`field.bin`, `shards.bin`, Atlas e Islas 2.5D) | `tests/phase3-baked-assets.test.ts` | 🔜 Siguiente |
-| **04** | Motor 3D Kintsugi + Morph Globo/Plano + 3 Looks + *On-Demand Loop* | `tests/phase4-globe-engine.test.ts` | 📋 Planificada |
+| **03** | Pipeline Offline Node + `sharp` (`field.bin`, `shards.bin`, Atlas e Islas 2.5D) | [`tests/phase3-baked-assets.test.ts`](tests/phase3-baked-assets.test.ts) (`4/4`) | ✅ Lista |
+| **04** | Motor 3D Kintsugi + Morph Globo/Plano + 3 Looks + *On-Demand Loop* | `tests/phase4-globe-engine.test.ts` | 🔜 Siguiente |
 | **05** | Monumentos `InstancedMesh` (`<=10` draw calls), El Escudo, Knowhere y Arcos | `tests/phase5-monuments-and-arcs.test.ts` | 📋 Planificada |
 | **06** | `ActorScenePool` — Streaming de escenas de combate de 12 huesos | `tests/phase6-actor-scenes.test.ts` | 📋 Planificada |
 | **07** | UI Adaptativa Dual: Cockpit PC + Bottom Sheet Móvil + Catálogo 42 Islas | `tests/phase7-adaptive-ui.test.tsx` | 📋 Planificada |

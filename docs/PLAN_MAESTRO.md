@@ -8,7 +8,7 @@
 
 - [x] **Fase 1:** Fundación del Proyecto, Perfiles de Hardware (`Low` / `Mid` / `Ultra`), Estado con Signals, PWA y Configuración Vercel (`10/10` tests en verde).
 - [x] **Fase 2:** Base de Datos Canónica Completa — 41 Dominios + El Escudo + Knowhere, Perfiles Marvel OHOTMU (1–7), Filtro Anti-Spoilers y Lore Diferido (`7/7` tests en verde).
-- [ ] **Fase 3:** Pipeline Offline de Pre-Horneado (`field.bin`, Placas Kintsugi `shards.bin`, Atlas de Materiales `.webp` y 42 Mini-Islas 2.5D).
+- [x] **Fase 3:** Pipeline Offline de Pre-Horneado (`field.bin`, Placas Kintsugi `shards.bin`, Atlas de Materiales `.webp` y 42 Mini-Islas 2.5D) (`4/4` tests en verde).
 - [ ] **Fase 4:** Motor 3D Core — Globo Kintsugi, Morphing Globo 3D ↔ Mapa Plano y 3 Apariencias Visuales (*Kintsugi*, *Cine*, *Cómic*).
 - [ ] **Fase 5:** Monumentos 3D Instanciados (`InstancedMesh`), El Escudo, Knowhere y Arcos Dorados de Facción.
 - [ ] **Fase 6:** Mini-Escenas Vivas de Combate por Streaming (*Pool* reciclable de 12 huesos bajo demanda).
@@ -77,9 +77,9 @@ flowchart LR
 - **Implementado en:** `src/data/types.ts`, `src/data/domains.ts`, `src/data/extendedLore.ts`.
 - **Cobertura de tests (`tests/phase2-canon-data.test.ts`):** Verificación de los 41 dominios numerados + *Knowhere* (`#42`), simetría del 100% en fronteras vecinas, cobertura exacta de los 13 capítulos del calendario, rangos OHOTMU `1..7`, motor táctico 1v1 y bloqueo estricto de spoilers de *Avengers: Doomsday*.
 
-### Fase 3: Pipeline Offline de Pre-Horneado (`field.bin`, `shards.bin`, Atlas e Islas)
-- **A construir:** Generadores offline en `scripts/bake/` y decodificador zero-copy `src/engine/GeoFieldLoader.ts`.
-- **Test obligatorio (`tests/phase3-baked-assets.test.ts`):** Validación de integridad binaria sin `NaN`, cobertura de los 41 dominios superficiales, *picking* `domainAt(lon, lat)` en `< 0.01 ms` y verificación de presupuesto máximo de peso de archivos.
+### Fase 3: Pipeline Offline de Pre-Horneado (`field.bin`, `shards.bin`, Atlas e Islas) ✅
+- **Implementado en:** `scripts/bake/bake-geography.mjs`, `scripts/bake/bake-shards.mjs`, `scripts/bake/bake-textures.mjs`, `scripts/bake/bake-pieces.mjs`, `scripts/bake/bake-all.mjs` y `src/engine/GeoFieldLoader.ts`.
+- **Cobertura de tests (`tests/phase3-baked-assets.test.ts`):** Validación de integridad binaria sin `NaN` sobre `164,489` vértices cuantizados (`4.24 MB` VBO total), cobertura de los 41 dominios superficiales, *picking* `domainAt(lon, lat)` en `< 0.002 ms` y verificación de presupuesto de peso de texturas e islas `.webp`.
 
 ### Fase 4: Motor 3D Core — Globo Kintsugi, Mapa Plano y 3 Apariencias
 - **A construir:** `BattleworldEngine.ts`, `GlobeCamera.ts` y shaders GLSL (`shards`, `ocean`, `atmosphere`) con morphing continuo Globo ↔ Mapa Plano (`uFlat`), cocción cerámica al romper sellos, 3 estilos (*Kintsugi*, *Cine*, *Cómic*) y *On-Demand Render Loop*.
