@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { DOMAIN_BY_ID } from '../data/domains';
-import type { PlanetLook } from '../state/appState';
+import type { FactionFilter, PlanetLook } from '../state/appState';
 import { DomainStateMachine, STATE_TEX_ROWS, STATE_TEX_WIDTH } from './DomainStateMachine';
+import { FactionArcs3D } from './FactionArcs3D';
 import {
   type DecodedGeoField,
   type DecodedShardsBuffer,
@@ -16,6 +17,7 @@ import {
   type QualityTier,
   resolveEffectivePixelRatio,
 } from './HardwareProfiler';
+import { buildInstancedMonuments, type BuiltMonumentsResult } from './InstancedMonuments';
 import {
   OCEAN_FRAGMENT_SHADER,
   OCEAN_VERTEX_SHADER,
@@ -24,6 +26,7 @@ import {
   SKY_BACKDROP_FRAGMENT_SHADER,
   SKY_BACKDROP_VERTEX_SHADER,
 } from './KintsugiShaders';
+import { KNOWHERE_ORBIT, KnowhereMoon } from './KnowhereMoon';
 
 /**
  * Builds a zero-copy BufferGeometry directly from quantized `shards.bin` TypedArray views.
@@ -102,10 +105,14 @@ export class BattleworldEngine {
   public readonly frameMonitor: AdaptiveFrameMonitor;
 
   public geoField: DecodedGeoField | null = null;
+  public monuments: BuiltMonumentsResult | null = null;
+  public knowhereMoon: KnowhereMoon | null = null;
+  public factionArcs: FactionArcs3D | null = null;
   public isReady = false;
   public disposed = false;
 
   private qualityTier: QualityTier;
+  private currentFactionFilter: FactionFilter = 'all';
   private readonly callbacks: BattleworldEngineCallbacks;
   private readonly reducedMotionQuery: MediaQueryList | null;
 
@@ -376,6 +383,23 @@ export class BattleworldEngine {
     this.disposableGeometries.push(shardsGeom, oceanGeom);
     this.disposableMaterials.push(shardsMat, oceanMat);
 
+    // 3. GPU-Driven Instanced Monuments for Domains 1..40 + Continuous Great Wall of El Escudo (#41)
+    const tierBudget = getTierBudget(this.qualityTier);
+    this.monuments = buildInstancedMonuments(geoField, this.sharedUniforms, tierBudget.monumentDensity);
+
+    // 4. Orbital Celestial Skull Moon (#42 Knowhere)
+    this.knowhereMoon = new KnowhereMoon(this.sharedUniforms);
+
+    // 5. 3D Faction & Neighbor Bezier Arcs
+    this.factionArcs = new FactionArcs3D(this.sharedUniforms);
+    this.factionArcs.setFilterState(
+      this.currentFactionFilter,
+      this.domainState.selectedId,
+      this.globeCam.flat
+    );
+
+    this.scene.add(this.monuments.group, this.knowhereMoon.mesh, this.factionArcs.lineSegments);
+
     this.domainState.assembled = true;
     this.isReady = true;
     this.callbacks.onReady?.();
@@ -414,6 +438,7 @@ export class BattleworldEngine {
 
   public setSelectedDomain(domainId: number, fly = true, sceneCloseup = false): void {
     this.domainState.selectedId = domainId;
+    this.factionArcs?.setFilterState(this.currentFactionFilter, domainId, this.globeCam.flat);
     if (fly && domainId > 0) {
       const dom = DOMAIN_BY_ID.get(domainId);
       if (dom) {
@@ -435,6 +460,13 @@ export class BattleworldEngine {
     } else if (fly && domainId === 0) {
       this.globeCam.flyTo({ zoom: Math.min(this.globeCam.view.zoom, 0.18), alt: 0 }, 1.1);
     }
+    this.wake();
+  }
+
+  public setFactionFilter(faction: FactionFilter): void {
+    if (this.currentFactionFilter === faction) return;
+    this.currentFactionFilter = faction;
+    this.factionArcs?.setFilterState(faction, this.domainState.selectedId, this.globeCam.flat);
     this.wake();
   }
 
@@ -472,8 +504,13 @@ export class BattleworldEngine {
 
     const w = this.host.clientWidth || 1;
     const h = this.host.clientHeight || 1;
-    const rad = domainId === 42 ? 1.38 : 1.03 + this.domainState.getLiftOffset(domainId);
-    placeOnBattleworld(dom.lon, dom.lat, rad, this.globeCam.flat, this._projFrame);
+    if (domainId === 42 && this.knowhereMoon) {
+      this._projFrame.position.copy(this.knowhereMoon.mesh.position);
+      this._projFrame.up.copy(this.knowhereMoon.mesh.position).normalize();
+    } else {
+      const rad = domainId === 42 ? KNOWHERE_ORBIT.baseRadius : 1.03 + this.domainState.getLiftOffset(domainId);
+      placeOnBattleworld(dom.lon, dom.lat, rad, this.globeCam.flat, this._projFrame);
+    }
 
     const cam = this.globeCam.camera;
     let visible = this.globeCam.flat > 0.55;
@@ -602,6 +639,24 @@ export class BattleworldEngine {
     }
 
     let subAnimating = false;
+    if (this.knowhereMoon) {
+      if (
+        this.knowhereMoon.update({
+          dt,
+          elapsed: this.elapsedTime,
+          flatMix: this.globeCam.flat,
+          cameraQuat: cam.quaternion,
+          firedProgress: this.domainState.getFiredProgress(42),
+          selected: this.domainState.selectedId === 42,
+          hovered: this.domainState.hoveredId === 42,
+          reducedMotion: reduced,
+        })
+      ) {
+        subAnimating = true;
+      }
+    }
+    this.factionArcs?.syncFlatMorph(this.globeCam.flat);
+
     for (const updater of this.subUpdaters) {
       if (updater(dt, this.elapsedTime)) subAnimating = true;
     }
@@ -640,6 +695,12 @@ export class BattleworldEngine {
 
     this.stateTexture.dispose();
     this.coastTexture?.dispose();
+    this.monuments?.dispose();
+    this.knowhereMoon?.dispose();
+    this.factionArcs?.dispose();
+    this.monuments = null;
+    this.knowhereMoon = null;
+    this.factionArcs = null;
     for (const t of this.loadedTextures) t.dispose();
     for (const g of this.disposableGeometries) g.dispose();
     for (const m of this.disposableMaterials) m.dispose();
