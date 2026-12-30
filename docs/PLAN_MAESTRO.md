@@ -14,7 +14,7 @@
 - [x] **Fase 6:** Mini-Escenas Vivas de Combate por Streaming (*Pool* reciclable de 12 huesos bajo demanda) (`4/4` tests en verde).
 - [x] **Fase 7:** Interfaz Adaptativa Dual — Cockpit de Escritorio + Bottom Sheet Táctil Móvil + Catálogo de Islas (`4/4` tests en verde).
 - [x] **Fase 8:** Dossier con Radar SVG OHOTMU + Arena «Choque de Dominios 1v1» (*Lazy*) + Recorrido Guiado de 6 Actos (*Lazy*) (`3/3` tests en verde).
-- [ ] **Fase 9:** Paleta de Comandos de Escritorio (`Ctrl + K`), Sintetizador WebAudio Kintsugi (`0 KB` MP3) y Modal de Créditos.
+- [x] **Fase 9:** Paleta de Comandos de Escritorio (`Ctrl + K`), Sintetizador WebAudio Kintsugi (`0 KB` MP3) y Modal de Créditos (`4/4` tests en verde).
 - [ ] **Fase 10:** Auditoría E2E de Memoria en Vivo, Gate de Presupuesto de Producción y Despliegue en Vercel.
 
 ---
@@ -101,9 +101,9 @@ flowchart LR
 - **Implementado en:** `src/components/OhotmuRadar.tsx`, `src/components/lazy/BattleworldArenaModal.tsx`, `src/components/lazy/DoomBriefingDirector.tsx`, `src/components/DomainDossierContent.tsx` y `src/App.tsx`.
 - **Cobertura de tests (`tests/phase8-arena-and-briefing.test.tsx`):** Geometría exacta de los 6 ejes hexagonales OHOTMU (`1..7`), cambio de variantes de Barón en el Dossier, carga diferida (`import()`) de la Arena 1v1 con doble polígono superpuesto y URL `#duelo=A-B`, y director de recorrido guiado en 6 actos con controles Play/Pausa/Salto y respeto al Modo Seguro anti-spoilers.
 
-### Fase 9: Paleta de Comandos (`Ctrl+K`) y Audio Procedural Kintsugi
-- **A construir:** `CommandPalette.tsx` (*lazy*) con atajos de teclado para escritorio y `KintsugiAudio.ts` sintetizado en puro `WebAudio` (`0 KB` de archivos externos).
-- **Test obligatorio (`tests/phase9-command-and-audio.test.tsx`):** Navegación por teclado, ejecución de macros rápidas y síntesis segura de audio con botón *Mute*.
+### Fase 9: Paleta de Comandos (`Ctrl+K`), Audio Procedural Kintsugi y Créditos ✅
+- **Implementado en:** `src/audio/KintsugiAudio.ts`, `src/components/lazy/CommandPalette.tsx`, `src/components/CreditsModal.tsx`, `src/components/DomainDossierContent.tsx` y `src/App.tsx`.
+- **Cobertura de tests (`tests/phase9-command-and-audio.test.tsx`):** Carga diferida de la Paleta de Comandos (`Ctrl+K` / `?`) con navegación `↑↓` + `Enter` sobre macros rápidas y los 42 territorios, atajos globales de escritorio (`WASD`/Flechas, `+/-`, `F` plano, `M` apariencia, `H` Modo Cine limpio, `Esc`), síntesis procedural `WebAudio` (`0 KB` MP3: ruptura cerámica + resonancia dorada, campanilla de selección y barrido orbital) con respeto estricto al botón *Silenciar*, y modal de créditos a los 4 repositorios open-source y `battleworld.the-full-stack.com`.
 
 ### Fase 10: Auditoría E2E de Memoria y Presupuesto de Producción Vercel
 - **A construir:** Suite `tests/phase10-production-budget.test.ts` sobre `dist/` + auditoría real en navegador midiendo `usedJSHeapSize < 45 MB` en perfil móvil y verificación final de `vercel build`.
