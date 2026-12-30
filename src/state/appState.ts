@@ -215,6 +215,10 @@ export function setThemeMode(mode: ThemeMode): void {
   safeWriteStorage(STORAGE_KEYS.theme, mode);
   if (typeof document !== 'undefined') {
     document.documentElement.setAttribute('data-theme', mode);
+    const metaColor = mode === 'parchment' ? '#efe6d5' : '#060c0a';
+    for (const el of document.querySelectorAll('meta[name="theme-color"]')) {
+      el.setAttribute('content', metaColor);
+    }
   }
 }
 

@@ -4,6 +4,7 @@
 html[data-theme="dark"] {
   --bw-bg: #050a08;
   --bw-bg-elevated: rgba(10, 22, 17, 0.88);
+  --bw-bg-panel: rgba(8, 18, 14, 0.94);
   --bw-bg-card: rgba(16, 33, 26, 0.92);
   --bw-bg-chip: rgba(255, 255, 255, 0.06);
   --bw-border: rgba(226, 176, 73, 0.24);
@@ -21,6 +22,7 @@ html[data-theme="dark"] {
 html[data-theme="parchment"] {
   --bw-bg: #efe6d5;
   --bw-bg-elevated: rgba(246, 239, 225, 0.93);
+  --bw-bg-panel: rgba(244, 236, 220, 0.96);
   --bw-bg-card: rgba(238, 228, 208, 0.96);
   --bw-bg-chip: rgba(17, 45, 33, 0.08);
   --bw-border: rgba(154, 108, 24, 0.34);
@@ -112,6 +114,29 @@ button,
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+}
+
+.bw-chip-track {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+  scrollbar-width: none;
+}
+.bw-chip-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* iOS-grade Bottom Sheet physics (Vaul/Apple curve, zero transition during 1:1 finger tracking) */
+.bw-sheet {
+  transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1);
+  padding-bottom: calc(0.85rem + env(safe-area-inset-bottom, 0px));
+}
+.bw-sheet[data-swiping="true"] {
+  transition: none !important;
+}
+
+.bw-sheet-handle {
+  touch-action: none;
 }
 
 /* Safe-area helpers for notched phones & standalone PWA */
