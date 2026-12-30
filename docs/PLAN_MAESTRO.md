@@ -11,7 +11,7 @@
 - [x] **Fase 3:** Pipeline Offline de Pre-Horneado (`field.bin`, Placas Kintsugi `shards.bin`, Atlas de Materiales `.webp` y 42 Mini-Islas 2.5D) (`4/4` tests en verde).
 - [x] **Fase 4:** Motor 3D Core — Globo Kintsugi, Morphing Globo 3D ↔ Mapa Plano y 3 Apariencias Visuales (*Kintsugi*, *Cine*, *Cómic*) (`4/4` tests en verde).
 - [x] **Fase 5:** Monumentos 3D Instanciados (`InstancedMesh`), El Escudo, Knowhere y Arcos Dorados de Facción (`4/4` tests en verde).
-- [ ] **Fase 6:** Mini-Escenas Vivas de Combate por Streaming (*Pool* reciclable de 12 huesos bajo demanda).
+- [x] **Fase 6:** Mini-Escenas Vivas de Combate por Streaming (*Pool* reciclable de 12 huesos bajo demanda) (`4/4` tests en verde).
 - [ ] **Fase 7:** Interfaz Adaptativa Dual — Cockpit de Escritorio + Bottom Sheet Táctil Móvil + Catálogo de Islas.
 - [ ] **Fase 8:** Dossier con Radar SVG OHOTMU + Arena «Choque de Dominios 1v1» (*Lazy*) + Recorrido Guiado de 6 Actos (*Lazy*).
 - [ ] **Fase 9:** Paleta de Comandos de Escritorio (`Ctrl + K`), Sintetizador WebAudio Kintsugi (`0 KB` MP3) y Modal de Créditos.
@@ -89,9 +89,9 @@ flowchart LR
 - **Implementado en:** `src/engine/InstancedMonuments.ts`, `src/engine/KnowhereMoon.ts`, `src/engine/FactionArcs3D.ts`, `src/engine/BattleworldEngine.ts`, `src/components/GlobeCanvas.tsx` y `src/App.tsx`.
 - **Cobertura de tests (`tests/phase5-monuments-and-arcs.test.tsx`):** Presupuesto estricto `<= 6` *draw calls* para los 41 dominios superficiales + muralla continua artillada de El Escudo (`#41`), escalado de densidad en perfil móvil `Low`, órbita y proyección Globo ↔ Plano de Knowhere (`#42`) en 1 malla unificada, y arcos Bezier 3D por facción/vecinos con radio `>= 1.02` sin atravesar nunca el planeta.
 
-### Fase 6: Mini-Escenas Vivas de Combate por Streaming
-- **A construir:** `ActorScenePool.ts` con esqueleto procedural de 12 huesos por textura (`uBones`) que hidrata únicamente la pelea del territorio enfocado (*Steve Rogers vs Red King*, *Corte de Doom*, *Caballeros de Khonshu*, *Horda Zombi*, *Ultrones*, etc.) más etiquetas flotantes sin solapamiento.
-- **Test obligatorio (`tests/phase6-actor-scenes.test.ts`):** Coreografías de combate, reciclaje de memoria constante tras cambiar 10 veces de territorio y layout de etiquetas 2D.
+### Fase 6: Mini-Escenas Vivas de Combate por Streaming ✅
+- **Implementado en:** `src/data/domainScenes.ts`, `src/engine/ActorScenePool.ts`, `src/engine/LabelLayout.ts`, `src/components/FloatingLabelsOverlay.tsx`, `src/engine/BattleworldEngine.ts` y `src/App.tsx`.
+- **Cobertura de tests (`tests/phase6-actor-scenes.test.tsx`):** Verificación de las 42 escenas canónicas (`1..42`) y sus 7 coreografías (`boss`, `duel`, `horde`, `court`, `talk`, `chase`, `patrol`) + esqueletos especiales (*Devil Dinosaur*, *Zigzag*, *M.O.D.O.K.*), reciclaje de memoria constante (`<= 1` malla activa `< 0.9 MB` + `4.7 KB` de textura `uBones`) tras 15 cambios consecutivos de dominio, reposo `0% GPU` al alejarse y layout 2D AABB de etiquetas flotantes con cero solapamientos.
 
 ### Fase 7: Interfaz Adaptativa Dual (Escritorio Cockpit + Móvil Bottom Sheet)
 - **A construir:** Puerta de bienvenida anti-spoilers, *Bottom Sheet* táctil con gestos en móvil, paneles acoplables y *tooltips* en escritorio, catálogo visual con las 42 mini-islas 2.5D, calendario interactivo y switch **Oscuro Imperial ↔ Pergamino Claro**.
