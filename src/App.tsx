@@ -1,3 +1,4 @@
+import type { ComponentType } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { BottomSheet } from './components/BottomSheet';
 import { CatalogPanel } from './components/CatalogPanel';
@@ -58,6 +59,25 @@ export function App() {
   const enableLiveWebGL = typeof navigator === 'undefined' || !/HappyDOM/i.test(navigator.userAgent);
   const [engineInstance, setEngineInstance] = useState<BattleworldEngine | null>(null);
   const [isMobile, setIsMobile] = useState<boolean>(detectIsMobileViewport);
+  const [ArenaModalComp, setArenaModalComp] = useState<ComponentType | null>(null);
+  const [BriefingDirectorComp, setBriefingDirectorComp] = useState<ComponentType | null>(null);
+
+  // On-Demand Lazy Chunks (0 KB on initial mobile boot!)
+  useEffect(() => {
+    if (isArenaOpen.value && !ArenaModalComp) {
+      import('./components/lazy/BattleworldArenaModal').then((mod) => {
+        setArenaModalComp(() => mod.default);
+      });
+    }
+  }, [isArenaOpen.value, ArenaModalComp]);
+
+  useEffect(() => {
+    if (isBriefingActive.value && !BriefingDirectorComp) {
+      import('./components/lazy/DoomBriefingDirector').then((mod) => {
+        setBriefingDirectorComp(() => mod.default);
+      });
+    }
+  }, [isBriefingActive.value, BriefingDirectorComp]);
 
   // Sync initial theme attribute on document root
   useEffect(() => {
@@ -116,6 +136,7 @@ export function App() {
       sceneZoom: currentDomain ? isSceneCloseup.value : false,
       look: planetLook.value,
       duelPair: isArenaOpen.value ? arenaPair.value : null,
+      briefingAct: isBriefingActive.value ? briefingActIndex.value + 1 : null,
     });
 
     document.title = currentDomain
@@ -127,7 +148,16 @@ export function App() {
       const base = window.location.pathname + window.location.search;
       history.replaceState(null, '', nextHash ? `${base}${nextHash}` : base);
     }
-  }, [currentDomain, isFlatMap.value, isSceneCloseup.value, planetLook.value, isArenaOpen.value]);
+  }, [
+    currentDomain,
+    isFlatMap.value,
+    isSceneCloseup.value,
+    planetLook.value,
+    isArenaOpen.value,
+    arenaPair.value,
+    isBriefingActive.value,
+    briefingActIndex.value,
+  ]);
 
   // Optical camera framing (`setViewOffset` via `engine.setInsets`) so panels never occlude the focused territory
   useEffect(() => {
@@ -171,6 +201,8 @@ export function App() {
       {!isMobile && <GlobeTooltip />}
 
       <WelcomeGateModal />
+      {isArenaOpen.value && ArenaModalComp && <ArenaModalComp />}
+      {isBriefingActive.value && BriefingDirectorComp && <BriefingDirectorComp />}
 
       {/* Top Adaptive Cockpit Bar */}
       {!hudHidden && (
@@ -340,6 +372,38 @@ export function App() {
               }}
             >
               Estilo: {planetLook.value === 'kintsugi' ? 'Kintsugi' : planetLook.value === 'cine' ? 'Cine' : 'Cómic'}
+            </button>
+
+            <button
+              type="button"
+              data-testid="btn-open-arena"
+              aria-pressed={isArenaOpen.value}
+              onClick={() => {
+                if (currentId > 0) {
+                  arenaPair.value = [currentId, currentId === 19 ? 1 : 19];
+                }
+                isArenaOpen.value = true;
+              }}
+              class="bw-btn h-10 px-3.5 rounded-xl text-xs md:text-sm font-semibold border border-[var(--bw-border)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-gold-bright)]"
+            >
+              ⚔ Arena 1v1
+            </button>
+
+            <button
+              type="button"
+              data-testid="btn-start-briefing"
+              aria-pressed={isBriefingActive.value}
+              onClick={() => {
+                if (!isBriefingActive.value) {
+                  briefingActIndex.value = 0;
+                  isBriefingActive.value = true;
+                } else {
+                  isBriefingActive.value = false;
+                }
+              }}
+              class="bw-btn h-10 px-3.5 rounded-xl text-xs md:text-sm font-semibold border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-emerald)]"
+            >
+              {isBriefingActive.value ? '⏹ Salir Tour' : '🎬 Recorrido (6 Actos)'}
             </button>
 
             {!isMobile && engineInstance && (
