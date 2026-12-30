@@ -1,7 +1,9 @@
 import type { ComponentType } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
+import { kintsugiAudio } from './audio/KintsugiAudio';
 import { BottomSheet } from './components/BottomSheet';
 import { CatalogPanel } from './components/CatalogPanel';
+import { CreditsModal } from './components/CreditsModal';
 import { DomainDossierContent } from './components/DomainDossierContent';
 import { FloatingLabelsOverlay } from './components/FloatingLabelsOverlay';
 import { GlobeCanvas } from './components/GlobeCanvas';
@@ -16,15 +18,19 @@ import {
   activeTierBudget,
   allSealsBroken,
   arenaPair,
+  audioMuted,
   briefingActIndex,
   buildDeepLinkHash,
   cinemaHudHidden,
   effectiveQualityTier,
   type FactionFilter,
+  hasEnteredGate,
   includeSpoilers,
   isArenaOpen,
   isBriefingActive,
   isCatalogOpen,
+  isCommandPaletteOpen,
+  isCreditsOpen,
   isFlatMap,
   isSceneCloseup,
   openedDomainIds,
@@ -37,6 +43,7 @@ import {
   setThemeMode,
   themeMode,
   toggleAllSeals,
+  toggleAudioMuted,
 } from './state/appState';
 
 const FACTION_CHIPS: ReadonlyArray<{ id: FactionFilter; label: string }> = [
@@ -61,6 +68,7 @@ export function App() {
   const [isMobile, setIsMobile] = useState<boolean>(detectIsMobileViewport);
   const [ArenaModalComp, setArenaModalComp] = useState<ComponentType | null>(null);
   const [BriefingDirectorComp, setBriefingDirectorComp] = useState<ComponentType | null>(null);
+  const [CommandPaletteComp, setCommandPaletteComp] = useState<ComponentType | null>(null);
 
   // On-Demand Lazy Chunks (0 KB on initial mobile boot!)
   useEffect(() => {
@@ -78,6 +86,118 @@ export function App() {
       });
     }
   }, [isBriefingActive.value, BriefingDirectorComp]);
+
+  useEffect(() => {
+    if (isCommandPaletteOpen.value && !CommandPaletteComp) {
+      import('./components/lazy/CommandPalette').then((mod) => {
+        setCommandPaletteComp(() => mod.default);
+      });
+    }
+  }, [isCommandPaletteOpen.value, CommandPaletteComp]);
+
+  // Global Desktop Keyboard Shortcuts (Ctrl+K / Cmd+K / ?, WASD/Arrows, +/-, F, M, H, Esc)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        isCommandPaletteOpen.value = !isCommandPaletteOpen.value;
+        kintsugiAudio.playCommandTick();
+        return;
+      }
+
+      if (!hasEnteredGate.value || isCommandPaletteOpen.value) return;
+
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
+
+      if (e.key === '?') {
+        e.preventDefault();
+        isCommandPaletteOpen.value = true;
+        kintsugiAudio.playCommandTick();
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        if (cinemaHudHidden.value) {
+          cinemaHudHidden.value = false;
+        } else if (isCreditsOpen.value) {
+          isCreditsOpen.value = false;
+        } else if (isArenaOpen.value) {
+          isArenaOpen.value = false;
+        } else if (isBriefingActive.value) {
+          isBriefingActive.value = false;
+        } else if (selectedDomainId.value > 0) {
+          isSceneCloseup.value = false;
+          selectedDomainId.value = 0;
+        } else if (isCatalogOpen.value) {
+          isCatalogOpen.value = false;
+        }
+        return;
+      }
+
+      const lower = e.key.toLowerCase();
+      if (lower === 'f' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        isFlatMap.value = !isFlatMap.value;
+        kintsugiAudio.playCameraWhoosh();
+        return;
+      }
+
+      if (lower === 'm' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        const next =
+          planetLook.value === 'kintsugi'
+            ? 'cine'
+            : planetLook.value === 'cine'
+              ? 'comic'
+              : 'kintsugi';
+        setPlanetLook(next);
+        kintsugiAudio.playCommandTick();
+        return;
+      }
+
+      if (lower === 'h' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        cinemaHudHidden.value = !cinemaHudHidden.value;
+        kintsugiAudio.playCommandTick();
+        return;
+      }
+
+      if (!engineInstance) return;
+      const stepDeg = 9 * (1 - engineInstance.globeCam.view.zoom * 0.72);
+
+      if (e.key === 'ArrowLeft' || lower === 'a') {
+        e.preventDefault();
+        engineInstance.globeCam.panByDegrees(-stepDeg, 0);
+      } else if (e.key === 'ArrowRight' || lower === 'd') {
+        e.preventDefault();
+        engineInstance.globeCam.panByDegrees(stepDeg, 0);
+      } else if (e.key === 'ArrowUp' || lower === 'w') {
+        e.preventDefault();
+        engineInstance.globeCam.panByDegrees(0, stepDeg);
+      } else if (e.key === 'ArrowDown' || lower === 's') {
+        e.preventDefault();
+        engineInstance.globeCam.panByDegrees(0, -stepDeg);
+      } else if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        engineInstance.globeCam.zoomBy(0.14);
+      } else if (e.key === '-' || e.key === '_') {
+        e.preventDefault();
+        engineInstance.globeCam.zoomBy(-0.14);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [engineInstance]);
 
   // Sync initial theme attribute on document root
   useEffect(() => {
@@ -201,8 +321,23 @@ export function App() {
       {!isMobile && <GlobeTooltip />}
 
       <WelcomeGateModal />
+      <CreditsModal />
       {isArenaOpen.value && ArenaModalComp && <ArenaModalComp />}
       {isBriefingActive.value && BriefingDirectorComp && <BriefingDirectorComp />}
+      {isCommandPaletteOpen.value && CommandPaletteComp && <CommandPaletteComp />}
+
+      {hudHidden && (
+        <button
+          type="button"
+          data-testid="btn-exit-cinema-hud"
+          onClick={() => {
+            cinemaHudHidden.value = false;
+          }}
+          class="bw-btn fixed top-4 right-4 z-30 h-10 px-3.5 rounded-xl text-xs font-semibold border border-[var(--bw-border)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-gold)] pointer-events-auto"
+        >
+          Mostrar HUD (H)
+        </button>
+      )}
 
       {/* Top Adaptive Cockpit Bar */}
       {!hudHidden && (
@@ -238,6 +373,48 @@ export function App() {
           </div>
 
           <div class="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              data-testid="btn-open-command-palette"
+              title="Abrir paleta de comandos (Ctrl+K)"
+              onClick={() => {
+                isCommandPaletteOpen.value = true;
+                kintsugiAudio.playCommandTick();
+              }}
+              class="bw-btn hidden sm:inline-flex min-h-[38px] px-3 rounded-xl text-xs font-mono font-medium border border-[var(--bw-border)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-gold)] items-center gap-1.5"
+            >
+              <span>⌘K</span>
+              <span class="font-sans">Comandos</span>
+            </button>
+
+            <button
+              type="button"
+              data-testid="btn-toggle-audio"
+              aria-pressed={!audioMuted.value}
+              aria-label={audioMuted.value ? 'Activar audio Kintsugi' : 'Silenciar audio Kintsugi'}
+              onClick={() => {
+                toggleAudioMuted();
+                if (!audioMuted.value) {
+                  kintsugiAudio.playCommandTick();
+                }
+              }}
+              class="bw-btn min-h-[38px] px-2.5 rounded-xl text-xs font-medium border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-ink)]"
+            >
+              {audioMuted.value ? '🔇' : '🔊'}
+            </button>
+
+            <button
+              type="button"
+              data-testid="btn-open-credits"
+              onClick={() => {
+                isCreditsOpen.value = true;
+                kintsugiAudio.playCommandTick();
+              }}
+              class="bw-btn min-h-[38px] px-2.5 rounded-xl text-xs font-medium border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-ink-muted)]"
+            >
+              ★ Créditos
+            </button>
+
             <button
               type="button"
               data-testid="btn-toggle-theme"
@@ -346,6 +523,7 @@ export function App() {
               aria-pressed={isFlatMap.value}
               onClick={() => {
                 isFlatMap.value = !isFlatMap.value;
+                kintsugiAudio.playCameraWhoosh();
               }}
             >
               {isFlatMap.value ? 'Ver Globo 3D' : 'Ver Mapa Plano'}
@@ -356,7 +534,10 @@ export function App() {
               data-testid="btn-toggle-seals"
               class="bw-btn h-10 px-3.5 rounded-xl text-xs md:text-sm font-semibold border border-[var(--bw-border)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-gold)]"
               aria-pressed={allSealsBroken.value}
-              onClick={() => toggleAllSeals()}
+              onClick={() => {
+                toggleAllSeals();
+                kintsugiAudio.playSealBreak();
+              }}
             >
               {allSealsBroken.value ? 'Volver a sellar' : 'Romper los sellos'}
             </button>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { kintsugiAudio } from '../audio/KintsugiAudio';
 import {
   CHAPTER_BY_DOMAIN_ID,
   DOMAIN_BY_ID,
@@ -129,7 +130,10 @@ export function DomainDossierContent({ domainId, onClose }: DomainDossierContent
             <button
               type="button"
               data-testid="btn-break-domain-seal"
-              onClick={() => breakDomainSeal(dom.id)}
+              onClick={() => {
+                breakDomainSeal(dom.id);
+                kintsugiAudio.playSealBreak();
+              }}
               class="bw-btn w-full min-h-[44px] px-4 rounded-xl text-xs font-semibold bg-[var(--bw-gold)] text-[#090c0a]"
             >
               Romper este sello ahora
@@ -185,6 +189,7 @@ export function DomainDossierContent({ domainId, onClose }: DomainDossierContent
                 aria-pressed={isSceneCloseup.value}
                 onClick={() => {
                   isSceneCloseup.value = !isSceneCloseup.value;
+                  kintsugiAudio.playCameraWhoosh();
                 }}
                 class="bw-btn w-full min-h-[42px] px-3.5 rounded-xl text-xs font-semibold bg-[var(--bw-gold)] text-[#090c0a]"
               >
