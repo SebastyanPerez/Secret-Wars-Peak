@@ -13,7 +13,7 @@
 - [x] **Fase 5:** Monumentos 3D Instanciados (`InstancedMesh`), El Escudo, Knowhere y Arcos Dorados de Facción (`4/4` tests en verde).
 - [x] **Fase 6:** Mini-Escenas Vivas de Combate por Streaming (*Pool* reciclable de 12 huesos bajo demanda) (`4/4` tests en verde).
 - [x] **Fase 7:** Interfaz Adaptativa Dual — Cockpit de Escritorio + Bottom Sheet Táctil Móvil + Catálogo de Islas (`4/4` tests en verde).
-- [ ] **Fase 8:** Dossier con Radar SVG OHOTMU + Arena «Choque de Dominios 1v1» (*Lazy*) + Recorrido Guiado de 6 Actos (*Lazy*).
+- [x] **Fase 8:** Dossier con Radar SVG OHOTMU + Arena «Choque de Dominios 1v1» (*Lazy*) + Recorrido Guiado de 6 Actos (*Lazy*) (`3/3` tests en verde).
 - [ ] **Fase 9:** Paleta de Comandos de Escritorio (`Ctrl + K`), Sintetizador WebAudio Kintsugi (`0 KB` MP3) y Modal de Créditos.
 - [ ] **Fase 10:** Auditoría E2E de Memoria en Vivo, Gate de Presupuesto de Producción y Despliegue en Vercel.
 
@@ -97,9 +97,9 @@ flowchart LR
 - **Implementado en:** `src/components/WelcomeGateModal.tsx`, `src/components/BottomSheet.tsx`, `src/components/CatalogPanel.tsx`, `src/components/DomainDossierContent.tsx`, `src/components/SecretWarsCalendar.tsx`, `src/components/GlobeTooltip.tsx`, `src/styles/app.css`, `src/state/appState.ts` y `src/App.tsx`.
 - **Cobertura de tests (`tests/phase7-adaptive-ui.test.tsx`):** Puerta de bienvenida con bloqueo estricto de spoilers cinematográficos (*Avengers: Doomsday*), catálogo visual de las 42 mini-islas 2.5D (`/pieces/1..42.webp`) con búsqueda sin tildes, salto entre territorios vecinos, adaptación responsiva Cockpit PC (`>= 820px`) ↔ Bottom Sheet táctil 1:1 (`< 820px`), sincronización bidireccional de *deep-links*, switch **Oscuro Imperial ↔ Pergamino Claro**, selector manual de GPU y calendario de 13 capítulos.
 
-### Fase 8: Radar OHOTMU + Arena «Choque de Dominios 1v1» + Recorrido Guiado
-- **A construir:** Componente SVG `OhotmuRadar.tsx`, modal diferido `BattleworldArenaModal.tsx` (comparador 1v1 de Barones/variantes) y `DoomBriefingDirector.tsx` (viaje narrado automático de 6 actos por la creación de Battleworld).
-- **Test obligatorio (`tests/phase8-arena-and-briefing.test.tsx`):** Carga *lazy*, precisión del radar SVG, enfrentamientos 1v1 y controles Play/Pausa/Salto del recorrido guiado.
+### Fase 8: Radar OHOTMU + Arena «Choque de Dominios 1v1» + Recorrido Guiado ✅
+- **Implementado en:** `src/components/OhotmuRadar.tsx`, `src/components/lazy/BattleworldArenaModal.tsx`, `src/components/lazy/DoomBriefingDirector.tsx`, `src/components/DomainDossierContent.tsx` y `src/App.tsx`.
+- **Cobertura de tests (`tests/phase8-arena-and-briefing.test.tsx`):** Geometría exacta de los 6 ejes hexagonales OHOTMU (`1..7`), cambio de variantes de Barón en el Dossier, carga diferida (`import()`) de la Arena 1v1 con doble polígono superpuesto y URL `#duelo=A-B`, y director de recorrido guiado en 6 actos con controles Play/Pausa/Salto y respeto al Modo Seguro anti-spoilers.
 
 ### Fase 9: Paleta de Comandos (`Ctrl+K`) y Audio Procedural Kintsugi
 - **A construir:** `CommandPalette.tsx` (*lazy*) con atajos de teclado para escritorio y `KintsugiAudio.ts` sintetizado en puro `WebAudio` (`0 KB` de archivos externos).
