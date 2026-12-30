@@ -12,7 +12,7 @@
 - [x] **Fase 4:** Motor 3D Core — Globo Kintsugi, Morphing Globo 3D ↔ Mapa Plano y 3 Apariencias Visuales (*Kintsugi*, *Cine*, *Cómic*) (`4/4` tests en verde).
 - [x] **Fase 5:** Monumentos 3D Instanciados (`InstancedMesh`), El Escudo, Knowhere y Arcos Dorados de Facción (`4/4` tests en verde).
 - [x] **Fase 6:** Mini-Escenas Vivas de Combate por Streaming (*Pool* reciclable de 12 huesos bajo demanda) (`4/4` tests en verde).
-- [ ] **Fase 7:** Interfaz Adaptativa Dual — Cockpit de Escritorio + Bottom Sheet Táctil Móvil + Catálogo de Islas.
+- [x] **Fase 7:** Interfaz Adaptativa Dual — Cockpit de Escritorio + Bottom Sheet Táctil Móvil + Catálogo de Islas (`4/4` tests en verde).
 - [ ] **Fase 8:** Dossier con Radar SVG OHOTMU + Arena «Choque de Dominios 1v1» (*Lazy*) + Recorrido Guiado de 6 Actos (*Lazy*).
 - [ ] **Fase 9:** Paleta de Comandos de Escritorio (`Ctrl + K`), Sintetizador WebAudio Kintsugi (`0 KB` MP3) y Modal de Créditos.
 - [ ] **Fase 10:** Auditoría E2E de Memoria en Vivo, Gate de Presupuesto de Producción y Despliegue en Vercel.
@@ -93,9 +93,9 @@ flowchart LR
 - **Implementado en:** `src/data/domainScenes.ts`, `src/engine/ActorScenePool.ts`, `src/engine/LabelLayout.ts`, `src/components/FloatingLabelsOverlay.tsx`, `src/engine/BattleworldEngine.ts` y `src/App.tsx`.
 - **Cobertura de tests (`tests/phase6-actor-scenes.test.tsx`):** Verificación de las 42 escenas canónicas (`1..42`) y sus 7 coreografías (`boss`, `duel`, `horde`, `court`, `talk`, `chase`, `patrol`) + esqueletos especiales (*Devil Dinosaur*, *Zigzag*, *M.O.D.O.K.*), reciclaje de memoria constante (`<= 1` malla activa `< 0.9 MB` + `4.7 KB` de textura `uBones`) tras 15 cambios consecutivos de dominio, reposo `0% GPU` al alejarse y layout 2D AABB de etiquetas flotantes con cero solapamientos.
 
-### Fase 7: Interfaz Adaptativa Dual (Escritorio Cockpit + Móvil Bottom Sheet)
-- **A construir:** Puerta de bienvenida anti-spoilers, *Bottom Sheet* táctil con gestos en móvil, paneles acoplables y *tooltips* en escritorio, catálogo visual con las 42 mini-islas 2.5D, calendario interactivo y switch **Oscuro Imperial ↔ Pergamino Claro**.
-- **Test obligatorio (`tests/phase7-adaptive-ui.test.tsx`):** Flujos de búsqueda, apertura de sellos, navegación entre vecinos y responsividad móvil/escritorio.
+### Fase 7: Interfaz Adaptativa Dual (Escritorio Cockpit + Móvil Bottom Sheet) ✅
+- **Implementado en:** `src/components/WelcomeGateModal.tsx`, `src/components/BottomSheet.tsx`, `src/components/CatalogPanel.tsx`, `src/components/DomainDossierContent.tsx`, `src/components/SecretWarsCalendar.tsx`, `src/components/GlobeTooltip.tsx`, `src/styles/app.css`, `src/state/appState.ts` y `src/App.tsx`.
+- **Cobertura de tests (`tests/phase7-adaptive-ui.test.tsx`):** Puerta de bienvenida con bloqueo estricto de spoilers cinematográficos (*Avengers: Doomsday*), catálogo visual de las 42 mini-islas 2.5D (`/pieces/1..42.webp`) con búsqueda sin tildes, salto entre territorios vecinos, adaptación responsiva Cockpit PC (`>= 820px`) ↔ Bottom Sheet táctil 1:1 (`< 820px`), sincronización bidireccional de *deep-links*, switch **Oscuro Imperial ↔ Pergamino Claro**, selector manual de GPU y calendario de 13 capítulos.
 
 ### Fase 8: Radar OHOTMU + Arena «Choque de Dominios 1v1» + Recorrido Guiado
 - **A construir:** Componente SVG `OhotmuRadar.tsx`, modal diferido `BattleworldArenaModal.tsx` (comparador 1v1 de Barones/variantes) y `DoomBriefingDirector.tsx` (viaje narrado automático de 6 actos por la creación de Battleworld).

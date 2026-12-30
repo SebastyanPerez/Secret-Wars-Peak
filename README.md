@@ -8,7 +8,7 @@
 [![Vite 6](https://img.shields.io/badge/Vite_6-ES2022-646CFF?style=for-the-badge&logo=vite&logoColor=white)](vite.config.ts)
 [![Preact + Signals](https://img.shields.io/badge/Preact_+_Signals-~5.5_KB-673AB8?style=for-the-badge&logo=preact&logoColor=white)](package.json)
 [![Three.js WebGL2](https://img.shields.io/badge/Three.js-WebGL2_GLSL-049EF4?style=for-the-badge&logo=threedotjs&logoColor=white)](package.json)
-[![Vitest](https://img.shields.io/badge/Tests-33%2F33_Passing-2FD685?style=for-the-badge&logo=vitest&logoColor=050a08)](tests/)
+[![Vitest](https://img.shields.io/badge/Tests-37%2F37_Passing-2FD685?style=for-the-badge&logo=vitest&logoColor=050a08)](tests/)
 [![Vercel Edge](https://img.shields.io/badge/Deploy-Vercel_Edge_PWA-000000?style=for-the-badge&logo=vercel&logoColor=white)](vercel.json)
 
 <p align="center">
@@ -127,8 +127,8 @@ flowchart LR
 | **04** | Motor 3D Kintsugi + Morph Globo/Plano + 3 Looks + *On-Demand Loop* | [`tests/phase4-globe-engine.test.ts`](tests/phase4-globe-engine.test.ts) (`4/4`) | ✅ Lista |
 | **05** | Monumentos `InstancedMesh` (`<= 6` draw calls), El Escudo, Knowhere y Arcos | [`tests/phase5-monuments-and-arcs.test.tsx`](tests/phase5-monuments-and-arcs.test.tsx) (`4/4`) | ✅ Lista |
 | **06** | `ActorScenePool` — Streaming de escenas de combate de 12 huesos (`< 0.9 MB`) | [`tests/phase6-actor-scenes.test.tsx`](tests/phase6-actor-scenes.test.tsx) (`4/4`) | ✅ Lista |
-| **07** | UI Adaptativa Dual: Cockpit PC + Bottom Sheet Móvil + Catálogo 42 Islas | `tests/phase7-adaptive-ui.test.tsx` | 🔜 Siguiente |
-| **08** | Radar SVG OHOTMU + Arena 1v1 de Barones (*Lazy*) + Recorrido 6 Actos (*Lazy*) | `tests/phase8-arena-and-briefing.test.tsx` | 📋 Planificada |
+| **07** | UI Adaptativa Dual: Cockpit PC + Bottom Sheet Móvil + Catálogo 42 Islas | [`tests/phase7-adaptive-ui.test.tsx`](tests/phase7-adaptive-ui.test.tsx) (`4/4`) | ✅ Lista |
+| **08** | Radar SVG OHOTMU + Arena 1v1 de Barones (*Lazy*) + Recorrido 6 Actos (*Lazy*) | `tests/phase8-arena-and-briefing.test.tsx` | 🔜 Siguiente |
 | **09** | Paleta de Comandos `Ctrl + K` (*Lazy*) + Audio Procedural `WebAudio` (`0 KB`) | `tests/phase9-command-and-audio.test.tsx` | 📋 Planificada |
 | **10** | Gate de Presupuesto `dist/` + Auditoría E2E `< 45 MB` RAM + Deploy Vercel | `tests/phase10-production-budget.test.ts` | 📋 Planificada |
 
