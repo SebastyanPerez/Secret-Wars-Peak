@@ -68,6 +68,10 @@ export class DomainStateMachine {
     return this.data[domainId * 4] ?? 0;
   }
 
+  public getOpenedSet(): ReadonlySet<number> {
+    return this.openedSet;
+  }
+
   /**
    * Steps all 42 domains by `dt` seconds.
    * Returns `{ dirtyTexture, isAnimating }` so On-Demand Render Loop sleeps when converged!

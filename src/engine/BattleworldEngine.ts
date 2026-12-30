@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { DOMAIN_BY_ID } from '../data/domains';
 import type { FactionFilter, PlanetLook } from '../state/appState';
+import { ActorScenePool, type ProjectedActorTag } from './ActorScenePool';
 import { DomainStateMachine, STATE_TEX_ROWS, STATE_TEX_WIDTH } from './DomainStateMachine';
 import { FactionArcs3D } from './FactionArcs3D';
 import {
@@ -108,11 +109,14 @@ export class BattleworldEngine {
   public monuments: BuiltMonumentsResult | null = null;
   public knowhereMoon: KnowhereMoon | null = null;
   public factionArcs: FactionArcs3D | null = null;
+  public actorPool: ActorScenePool | null = null;
   public isReady = false;
   public disposed = false;
 
   private qualityTier: QualityTier;
   private currentFactionFilter: FactionFilter = 'all';
+  private sceneCloseup = false;
+  private readonly frameListeners = new Set<() => void>();
   private readonly callbacks: BattleworldEngineCallbacks;
   private readonly reducedMotionQuery: MediaQueryList | null;
 
@@ -245,6 +249,11 @@ export class BattleworldEngine {
   public registerSubUpdater(fn: (dt: number, elapsed: number) => boolean): () => void {
     this.subUpdaters.add(fn);
     return () => this.subUpdaters.delete(fn);
+  }
+
+  public addFrameListener(fn: () => void): () => void {
+    this.frameListeners.add(fn);
+    return () => this.frameListeners.delete(fn);
   }
 
   private _buildSkyAndStars(): void {
@@ -400,6 +409,10 @@ export class BattleworldEngine {
 
     this.scene.add(this.monuments.group, this.knowhereMoon.mesh, this.factionArcs.lineSegments);
 
+    // 6. Streaming 12-Bone Character Battle Diorama Pool (hydrates ONLY the active zoomed-in domain)
+    this.actorPool = new ActorScenePool(geoField, this.sharedUniforms);
+    this.scene.add(this.actorPool.group);
+
     this.domainState.assembled = true;
     this.isReady = true;
     this.callbacks.onReady?.();
@@ -438,8 +451,17 @@ export class BattleworldEngine {
 
   public setSelectedDomain(domainId: number, fly = true, sceneCloseup = false): void {
     this.domainState.selectedId = domainId;
+    this.sceneCloseup = sceneCloseup;
     this.factionArcs?.setFilterState(this.currentFactionFilter, domainId, this.globeCam.flat);
     if (fly && domainId > 0) {
+      if (sceneCloseup && this.actorPool) {
+        const stageTarget = this.actorPool.getStageCameraTarget(domainId);
+        if (stageTarget) {
+          this.globeCam.flyTo(stageTarget, 1.35);
+          this.wake();
+          return;
+        }
+      }
       const dom = DOMAIN_BY_ID.get(domainId);
       if (dom) {
         const targetZoom = sceneCloseup
@@ -534,6 +556,21 @@ export class BattleworldEngine {
       y: ((1 - this._projVec.y) * 0.5) * h,
       visible: visible && this._projVec.z < 1,
     };
+  }
+
+  public getProjectedActorTags(): ProjectedActorTag[] {
+    if (!this.actorPool) return [];
+    const activeId = this.actorPool.getDiagnostics().activeDomainId;
+    if (activeId <= 0) return [];
+    return this.actorPool.projectActiveActorTags({
+      camera: this.globeCam.camera,
+      viewportWidth: this.host.clientWidth || 1,
+      viewportHeight: this.host.clientHeight || 1,
+      flatMix: this.globeCam.flat,
+      domainLiftOffset: this.domainState.getLiftOffset(activeId),
+      moonMatrixWorld: this.knowhereMoon?.mesh.matrixWorld ?? null,
+      moonScale: this.knowhereMoon?.mesh.scale.x ?? 0.085,
+    });
   }
 
   public resize(): void {
@@ -657,6 +694,22 @@ export class BattleworldEngine {
     }
     this.factionArcs?.syncFlatMorph(this.globeCam.flat);
 
+    if (this.actorPool) {
+      const actorsAnimating = this.actorPool.update({
+        dt,
+        reducedMotion: reduced,
+        cameraLon: this.globeCam.view.lon,
+        cameraLat: this.globeCam.view.lat,
+        cameraZoom: this.globeCam.view.zoom,
+        selectedDomainId: this.domainState.selectedId,
+        isSceneCloseup: this.sceneCloseup,
+        openedDomains: this.domainState.getOpenedSet(),
+        planetLookFloat: this.sharedUniforms.uLook.value as number,
+        moonMatrixWorld: this.knowhereMoon?.mesh.matrixWorld ?? null,
+      });
+      if (actorsAnimating) subAnimating = true;
+    }
+
     for (const updater of this.subUpdaters) {
       if (updater(dt, this.elapsedTime)) subAnimating = true;
     }
@@ -671,6 +724,9 @@ export class BattleworldEngine {
     }
 
     this.callbacks.onFrameUpdate?.();
+    for (const listener of this.frameListeners) {
+      listener();
+    }
 
     // True On-Demand Sleep: if camera, domain seals, sub-systems and pending wake are all idle, pause rAF!
     const shouldKeepRunning = camMoving || stateAnimating || subAnimating || this.pendingWake;
@@ -698,9 +754,12 @@ export class BattleworldEngine {
     this.monuments?.dispose();
     this.knowhereMoon?.dispose();
     this.factionArcs?.dispose();
+    this.actorPool?.dispose();
     this.monuments = null;
     this.knowhereMoon = null;
     this.factionArcs = null;
+    this.actorPool = null;
+    this.frameListeners.clear();
     for (const t of this.loadedTextures) t.dispose();
     for (const g of this.disposableGeometries) g.dispose();
     for (const m of this.disposableMaterials) m.dispose();
