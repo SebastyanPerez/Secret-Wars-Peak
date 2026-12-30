@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { effect } from '@preact/signals';
 import { BattleworldEngine } from '../engine/BattleworldEngine';
 import {
+  activeFactionFilter,
   detectedHardwareTier,
   effectiveQualityTier,
   hoveredDomainId,
@@ -70,6 +71,9 @@ export function GlobeCanvas({ onEngineReady }: GlobeCanvasProps) {
       }),
       effect(() => {
         engine.setHoveredDomain(hoveredDomainId.value);
+      }),
+      effect(() => {
+        engine.setFactionFilter(activeFactionFilter.value);
       }),
     ];
 

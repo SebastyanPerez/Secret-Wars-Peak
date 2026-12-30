@@ -1,14 +1,27 @@
 import { GlobeCanvas } from './components/GlobeCanvas';
 import {
+  activeFactionFilter,
   activeTierBudget,
   allSealsBroken,
   effectiveQualityTier,
+  type FactionFilter,
   isFlatMap,
   planetLook,
   setPlanetLook,
   themeMode,
   toggleAllSeals,
 } from './state/appState';
+
+const FACTION_CHIPS: ReadonlyArray<{ id: FactionFilter; label: string }> = [
+  { id: 'all', label: 'Sin arcos' },
+  { id: 'doom', label: 'Doom' },
+  { id: 'mutantes', label: 'Mutantes' },
+  { id: 'hulk', label: 'Hulk' },
+  { id: 'spider', label: 'Spider' },
+  { id: 'tech', label: 'Tecno' },
+  { id: 'mistico', label: 'Místico' },
+  { id: 'horda', label: 'Horda' },
+];
 
 export function App() {
   const enableLiveWebGL = typeof navigator === 'undefined' || !/HappyDOM/i.test(navigator.userAgent);
@@ -67,6 +80,35 @@ export function App() {
         >
           Estilo: {planetLook.value === 'kintsugi' ? 'Kintsugi' : planetLook.value === 'cine' ? 'Cine' : 'Cómic'}
         </button>
+
+        <div
+          role="group"
+          aria-label="Filtro de arcos 3D por facción"
+          class="flex items-center gap-1 px-2 py-1 rounded-xl border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md overflow-x-auto max-w-full"
+          data-testid="faction-arcs-bar"
+        >
+          {FACTION_CHIPS.map((chip) => {
+            const active = activeFactionFilter.value === chip.id;
+            return (
+              <button
+                key={chip.id}
+                type="button"
+                aria-pressed={active}
+                data-testid={`faction-chip-${chip.id}`}
+                onClick={() => {
+                  activeFactionFilter.value = chip.id;
+                }}
+                class={`bw-btn h-9 px-2.5 rounded-lg text-xs font-medium whitespace-nowrap ${
+                  active
+                    ? 'bg-[var(--bw-gold)] text-[#090c0a] font-semibold'
+                    : 'text-[var(--bw-ink-muted)]'
+                }`}
+              >
+                {chip.label}
+              </button>
+            );
+          })}
+        </div>
       </footer>
     </div>
   );
