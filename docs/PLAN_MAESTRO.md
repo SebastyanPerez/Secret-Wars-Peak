@@ -9,7 +9,7 @@
 - [x] **Fase 1:** Fundación del Proyecto, Perfiles de Hardware (`Low` / `Mid` / `Ultra`), Estado con Signals, PWA y Configuración Vercel (`10/10` tests en verde).
 - [x] **Fase 2:** Base de Datos Canónica Completa — 41 Dominios + El Escudo + Knowhere, Perfiles Marvel OHOTMU (1–7), Filtro Anti-Spoilers y Lore Diferido (`7/7` tests en verde).
 - [x] **Fase 3:** Pipeline Offline de Pre-Horneado (`field.bin`, Placas Kintsugi `shards.bin`, Atlas de Materiales `.webp` y 42 Mini-Islas 2.5D) (`4/4` tests en verde).
-- [ ] **Fase 4:** Motor 3D Core — Globo Kintsugi, Morphing Globo 3D ↔ Mapa Plano y 3 Apariencias Visuales (*Kintsugi*, *Cine*, *Cómic*).
+- [x] **Fase 4:** Motor 3D Core — Globo Kintsugi, Morphing Globo 3D ↔ Mapa Plano y 3 Apariencias Visuales (*Kintsugi*, *Cine*, *Cómic*) (`4/4` tests en verde).
 - [ ] **Fase 5:** Monumentos 3D Instanciados (`InstancedMesh`), El Escudo, Knowhere y Arcos Dorados de Facción.
 - [ ] **Fase 6:** Mini-Escenas Vivas de Combate por Streaming (*Pool* reciclable de 12 huesos bajo demanda).
 - [ ] **Fase 7:** Interfaz Adaptativa Dual — Cockpit de Escritorio + Bottom Sheet Táctil Móvil + Catálogo de Islas.
@@ -81,9 +81,9 @@ flowchart LR
 - **Implementado en:** `scripts/bake/bake-geography.mjs`, `scripts/bake/bake-shards.mjs`, `scripts/bake/bake-textures.mjs`, `scripts/bake/bake-pieces.mjs`, `scripts/bake/bake-all.mjs` y `src/engine/GeoFieldLoader.ts`.
 - **Cobertura de tests (`tests/phase3-baked-assets.test.ts`):** Validación de integridad binaria sin `NaN` sobre `164,489` vértices cuantizados (`4.24 MB` VBO total), cobertura de los 41 dominios superficiales, *picking* `domainAt(lon, lat)` en `< 0.002 ms` y verificación de presupuesto de peso de texturas e islas `.webp`.
 
-### Fase 4: Motor 3D Core — Globo Kintsugi, Mapa Plano y 3 Apariencias
-- **A construir:** `BattleworldEngine.ts`, `GlobeCamera.ts` y shaders GLSL (`shards`, `ocean`, `atmosphere`) con morphing continuo Globo ↔ Mapa Plano (`uFlat`), cocción cerámica al romper sellos, 3 estilos (*Kintsugi*, *Cine*, *Cómic*) y *On-Demand Render Loop*.
-- **Test obligatorio (`tests/phase4-globe-engine.test.ts`):** Proyección esférica/ovalada, *picking* en globo y plano, transiciones de sellos, `camera.setViewOffset` para paneles abiertos y `dispose()` sin fugas.
+### Fase 4: Motor 3D Core — Globo Kintsugi, Mapa Plano y 3 Apariencias ✅
+- **Implementado en:** `src/engine/GlobeProjection.ts`, `src/engine/GlobeCamera.ts`, `src/engine/DomainStateMachine.ts`, `src/engine/KintsugiShaders.ts`, `src/engine/BattleworldEngine.ts` y `src/components/GlobeCanvas.tsx`.
+- **Cobertura de tests (`tests/phase4-globe-engine.test.ts`):** Proyección continua esférica ↔ plana ovalada, *picking* analítico O(1) en ambos modos, encuadre óptico `setViewOffset` con `insets`, cocción cerámica escalonada con convergencia exacta a reposo (`0% GPU`) y `BufferGeometry` zero-copy sin atributo `position` redundante.
 
 ### Fase 5: Monumentos 3D Instanciados, El Escudo, Knowhere y Arcos de Facción
 - **A construir:** `InstancedMonuments.ts` (Castillo Doom + Yggdrasil, volcanes, pirámides, torres Stark, saloon 1872, Centinela, muralla de El Escudo con torreones), `KnowhereMoon.ts` y `FactionArcs3D.ts`.
