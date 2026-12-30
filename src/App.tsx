@@ -1,22 +1,39 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
+import { BottomSheet } from './components/BottomSheet';
+import { CatalogPanel } from './components/CatalogPanel';
+import { DomainDossierContent } from './components/DomainDossierContent';
 import { FloatingLabelsOverlay } from './components/FloatingLabelsOverlay';
 import { GlobeCanvas } from './components/GlobeCanvas';
-import { DOMAIN_BY_ID } from './data/domains';
-import { DOMAIN_SCENES } from './data/domainScenes';
+import { GlobeTooltip } from './components/GlobeTooltip';
+import { SecretWarsCalendar } from './components/SecretWarsCalendar';
+import { WelcomeGateModal } from './components/WelcomeGateModal';
+import { DOMAIN_BY_ID, getDomainBySlug } from './data/domains';
 import type { BattleworldEngine } from './engine/BattleworldEngine';
+import type { QualityPreference } from './engine/HardwareProfiler';
 import {
   activeFactionFilter,
   activeTierBudget,
   allSealsBroken,
-  breakDomainSeal,
+  arenaPair,
+  briefingActIndex,
+  buildDeepLinkHash,
+  cinemaHudHidden,
   effectiveQualityTier,
   type FactionFilter,
+  includeSpoilers,
+  isArenaOpen,
+  isBriefingActive,
+  isCatalogOpen,
   isFlatMap,
   isSceneCloseup,
   openedDomainIds,
+  parseDeepLinkHash,
   planetLook,
+  qualityPreference,
   selectedDomainId,
   setPlanetLook,
+  setQualityPreference,
+  setThemeMode,
   themeMode,
   toggleAllSeals,
 } from './state/appState';
@@ -32,165 +49,363 @@ const FACTION_CHIPS: ReadonlyArray<{ id: FactionFilter; label: string }> = [
   { id: 'horda', label: 'Horda' },
 ];
 
+function detectIsMobileViewport(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.innerWidth < 820;
+}
+
 export function App() {
   const enableLiveWebGL = typeof navigator === 'undefined' || !/HappyDOM/i.test(navigator.userAgent);
   const [engineInstance, setEngineInstance] = useState<BattleworldEngine | null>(null);
+  const [isMobile, setIsMobile] = useState<boolean>(detectIsMobileViewport);
+
+  // Sync initial theme attribute on document root
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', themeMode.value);
+  }, []);
+
+  // Responsive viewport breakpoint listener (< 820px = Mobile Bottom Sheet; >= 820px = Desktop Cockpit)
+  useEffect(() => {
+    const onResize = () => {
+      setIsMobile(detectIsMobileViewport());
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  // Deep-link hash reader on load & hashchange
+  useEffect(() => {
+    const applyHash = () => {
+      if (!window.location.hash) return;
+      const parsed = parseDeepLinkHash(window.location.hash);
+      if (parsed.look) setPlanetLook(parsed.look);
+      if (parsed.flatView) isFlatMap.value = true;
+      if (parsed.domainSlug) {
+        const dom = getDomainBySlug(parsed.domainSlug);
+        if (dom) {
+          selectedDomainId.value = dom.id;
+          isSceneCloseup.value = parsed.sceneZoom;
+        }
+      }
+      if (parsed.duelPair) {
+        arenaPair.value = parsed.duelPair;
+        isArenaOpen.value = true;
+      }
+      if (parsed.briefingAct !== null) {
+        briefingActIndex.value = parsed.briefingAct - 1;
+        isBriefingActive.value = true;
+      }
+    };
+
+    applyHash();
+    window.addEventListener('hashchange', applyHash);
+    return () => window.removeEventListener('hashchange', applyHash);
+  }, []);
 
   const currentId = selectedDomainId.value;
   const currentDomain = currentId > 0 ? DOMAIN_BY_ID.get(currentId) ?? null : null;
-  const currentScene = currentId > 0 ? DOMAIN_SCENES[currentId] ?? null : null;
-  const isCurrentOpen =
-    currentId > 0 && (planetLook.value !== 'kintsugi' || openedDomainIds.value.has(currentId));
+  const catalogOpen = isCatalogOpen.value;
+  const hudHidden = cinemaHudHidden.value;
+
+  // Keep URL hash & document title synchronized with current navigation state
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof history === 'undefined') return;
+    const nextHash = buildDeepLinkHash({
+      domainSlug: currentDomain?.slug ?? null,
+      flatView: isFlatMap.value,
+      sceneZoom: currentDomain ? isSceneCloseup.value : false,
+      look: planetLook.value,
+      duelPair: isArenaOpen.value ? arenaPair.value : null,
+    });
+
+    document.title = currentDomain
+      ? `${currentDomain.name} · Battleworld`
+      : 'Battleworld · El Planeta Kintsugi de Doom';
+
+    const currentUrlHash = window.location.hash || '';
+    if (nextHash !== currentUrlHash) {
+      const base = window.location.pathname + window.location.search;
+      history.replaceState(null, '', nextHash ? `${base}${nextHash}` : base);
+    }
+  }, [currentDomain, isFlatMap.value, isSceneCloseup.value, planetLook.value, isArenaOpen.value]);
+
+  // Optical camera framing (`setViewOffset` via `engine.setInsets`) so panels never occlude the focused territory
+  useEffect(() => {
+    if (!engineInstance) return;
+    if (hudHidden) {
+      engineInstance.setInsets({ left: 0, right: 0, top: 0, bottom: 0 });
+      return;
+    }
+
+    if (isMobile) {
+      const mobileSheetOpen = catalogOpen || currentId > 0;
+      const vh = typeof window !== 'undefined' ? window.innerHeight || 800 : 800;
+      engineInstance.setInsets({
+        left: 0,
+        right: 0,
+        top: 68,
+        bottom: mobileSheetOpen ? Math.round(vh * 0.48) : 84,
+      });
+    } else {
+      engineInstance.setInsets({
+        left: catalogOpen ? 364 : 0,
+        right: currentId > 0 ? 404 : 0,
+        top: 72,
+        bottom: 92,
+      });
+    }
+  }, [engineInstance, isMobile, catalogOpen, currentId, hudHidden]);
+
+  const closeDossier = () => {
+    isSceneCloseup.value = false;
+    selectedDomainId.value = 0;
+  };
+
+  const openCount =
+    planetLook.value !== 'kintsugi' ? 42 : openedDomainIds.value.size;
 
   return (
     <div class="relative w-full h-full flex flex-col justify-between pointer-events-none select-none">
       {enableLiveWebGL && <GlobeCanvas onEngineReady={setEngineInstance} />}
       {enableLiveWebGL && <FloatingLabelsOverlay engine={engineInstance} />}
+      {!isMobile && <GlobeTooltip />}
 
-      <header class="safe-top px-4 pt-3 flex items-center justify-between pointer-events-auto z-10">
-        <div>
-          <h1 class="font-display text-2xl md:text-4xl font-bold tracking-wide text-[var(--bw-ink)] drop-shadow">
-            Battleworld
-          </h1>
-          <p class="text-xs md:text-sm text-[var(--bw-ink-muted)]">
-            Un planeta roto, unido con oro por el Dios Emperador Doom.
-          </p>
-        </div>
-        <div
-          class="px-3 py-1.5 rounded-full text-xs font-medium border border-[var(--bw-border)] bg-[var(--bw-bg-elevated)] backdrop-blur-md"
-          data-testid="hardware-badge"
-        >
-          {activeTierBudget.value.label} · {effectiveQualityTier.value.toUpperCase()} · {planetLook.value} ·{' '}
-          {themeMode.value}
-        </div>
-      </header>
+      <WelcomeGateModal />
 
-      {currentDomain && (
-        <aside
-          aria-label={`Escena activa en ${currentDomain.name}`}
-          data-testid="active-scene-banner"
-          class="mx-4 my-auto self-end max-w-sm p-3.5 rounded-2xl border border-[var(--bw-border)] bg-[var(--bw-bg-panel)] backdrop-blur-md shadow-xl pointer-events-auto z-10"
-        >
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <span class="font-mono text-[11px] uppercase tracking-wider text-[var(--bw-gold)]">
-                Dominio #{currentDomain.id} · {currentDomain.baron}
-              </span>
-              <h2 class="font-display text-lg font-bold text-[var(--bw-ink)] leading-tight">
-                {currentDomain.name}
-              </h2>
-            </div>
+      {/* Top Adaptive Cockpit Bar */}
+      {!hudHidden && (
+        <header class="safe-top px-3 md:px-5 pt-2.5 flex flex-wrap items-center justify-between gap-2 pointer-events-auto z-20">
+          <div class="flex items-center gap-2.5">
             <button
               type="button"
-              aria-label="Cerrar selección de dominio"
-              data-testid="close-scene-banner"
+              data-testid="btn-toggle-catalog"
+              aria-expanded={catalogOpen}
               onClick={() => {
-                isSceneCloseup.value = false;
-                selectedDomainId.value = 0;
+                isCatalogOpen.value = !catalogOpen;
               }}
-              class="bw-btn w-8 h-8 rounded-lg grid place-content-center text-sm border border-[var(--bw-border-subtle)] text-[var(--bw-ink-muted)]"
+              class={`bw-btn min-h-[42px] px-3.5 rounded-xl text-xs md:text-sm font-semibold border backdrop-blur-md flex items-center gap-2 ${
+                catalogOpen
+                  ? 'bg-[var(--bw-gold)] text-[#090c0a] border-[var(--bw-gold)]'
+                  : 'bg-[var(--bw-bg-elevated)] text-[var(--bw-ink)] border-[var(--bw-border)]'
+              }`}
             >
-              ✕
+              <span>☰ Islas</span>
+              <span class="font-mono text-[11px] opacity-80">
+                {openCount}/42
+              </span>
             </button>
+
+            <div>
+              <h1 class="font-display text-xl md:text-3xl font-bold tracking-wide text-[var(--bw-ink)] drop-shadow leading-none">
+                Battleworld
+              </h1>
+              <p class="hidden sm:block text-[11px] md:text-xs text-[var(--bw-ink-muted)]">
+                Un planeta roto, unido con oro por el Dios Emperador Doom.
+              </p>
+            </div>
           </div>
 
-          {isCurrentOpen && currentScene ? (
-            <div class="mt-2 space-y-2.5">
-              <p class="text-xs text-[var(--bw-ink-muted)] leading-relaxed" data-testid="scene-caption">
-                {currentScene.text}
-              </p>
-              <button
-                type="button"
-                data-testid="btn-scene-closeup"
-                aria-pressed={isSceneCloseup.value}
-                onClick={() => {
-                  isSceneCloseup.value = !isSceneCloseup.value;
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              data-testid="btn-toggle-theme"
+              aria-label="Cambiar tema visual"
+              onClick={() => {
+                setThemeMode(themeMode.value === 'dark' ? 'parchment' : 'dark');
+              }}
+              class="bw-btn min-h-[38px] px-3 rounded-xl text-xs font-medium border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-ink)]"
+            >
+              {themeMode.value === 'dark' ? '☀ Pergamino' : '☾ Imperial'}
+            </button>
+
+            <button
+              type="button"
+              data-testid="btn-toggle-spoilers"
+              aria-pressed={includeSpoilers.value}
+              onClick={() => {
+                includeSpoilers.value = !includeSpoilers.value;
+              }}
+              class="bw-btn min-h-[38px] px-3 rounded-xl text-xs font-medium border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-ink-muted)]"
+            >
+              Cine: {includeSpoilers.value ? 'Sí' : 'No'}
+            </button>
+
+            <label class="inline-flex items-center">
+              <span class="sr-only">Nivel de calidad gráfica</span>
+              <select
+                data-testid="select-quality-tier"
+                value={qualityPreference.value}
+                onChange={(e) => {
+                  setQualityPreference((e.currentTarget as HTMLSelectElement).value as QualityPreference);
                 }}
-                class="bw-btn w-full h-10 px-3.5 rounded-xl text-xs font-semibold bg-[var(--bw-gold)] text-[#090c0a]"
+                class="min-h-[38px] px-2.5 rounded-xl text-xs font-medium border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] text-[var(--bw-ink)] backdrop-blur-md cursor-pointer focus:outline-none focus:border-[var(--bw-gold)]"
               >
-                {isSceneCloseup.value ? 'Alejar de la escena 3D' : 'Acércate a la escena'}
-              </button>
+                <option value="auto">GPU: Auto</option>
+                <option value="low">GPU: Low</option>
+                <option value="mid">GPU: Mid</option>
+                <option value="ultra">GPU: Ultra</option>
+              </select>
+            </label>
+
+            <div
+              class="px-3 py-1.5 rounded-full text-[11px] font-medium border border-[var(--bw-border)] bg-[var(--bw-bg-elevated)] backdrop-blur-md"
+              data-testid="hardware-badge"
+            >
+              {activeTierBudget.value.label} · {effectiveQualityTier.value.toUpperCase()} · {planetLook.value}
             </div>
-          ) : (
-            <div class="mt-2 space-y-2.5">
-              <p class="text-xs text-[var(--bw-ink-muted)]">
-                Este territorio permanece en porcelana Kintsugi sin cocer.
-              </p>
-              <button
-                type="button"
-                data-testid="btn-break-domain-seal"
-                onClick={() => breakDomainSeal(currentDomain.id)}
-                class="bw-btn w-full h-10 px-3.5 rounded-xl text-xs font-semibold border border-[var(--bw-gold)] text-[var(--bw-gold-bright)]"
-              >
-                Romper este sello ahora
-              </button>
-            </div>
-          )}
-        </aside>
+          </div>
+        </header>
       )}
 
-      <footer class="safe-bottom px-4 pb-3 flex flex-wrap items-center gap-2 pointer-events-auto z-10">
-        <button
-          type="button"
-          class="bw-btn h-11 px-4 rounded-xl text-xs md:text-sm font-semibold border border-[var(--bw-border)] bg-[var(--bw-bg-elevated)] backdrop-blur-md"
-          aria-pressed={isFlatMap.value}
-          onClick={() => {
-            isFlatMap.value = !isFlatMap.value;
+      {/* Desktop Cockpit Docked Sidebars (>= 820px) */}
+      {!isMobile && !hudHidden && (
+        <>
+          {catalogOpen && (
+            <aside
+              aria-label="Catálogo lateral de territorios"
+              data-testid="desktop-catalog-sidebar"
+              class="fixed left-4 top-20 bottom-28 w-[340px] z-20 p-4 rounded-3xl border border-[var(--bw-border)] bg-[var(--bw-bg-panel)] backdrop-blur-xl shadow-[var(--bw-shadow)] pointer-events-auto overflow-hidden"
+            >
+              <CatalogPanel onClose={() => (isCatalogOpen.value = false)} />
+            </aside>
+          )}
+
+          {currentDomain && (
+            <aside
+              aria-label={`Dossier de ${currentDomain.name}`}
+              data-testid="desktop-dossier-sidebar"
+              class="bw-scroll fixed right-4 top-20 bottom-28 w-[384px] z-20 p-4 rounded-3xl border border-[var(--bw-border)] bg-[var(--bw-bg-panel)] backdrop-blur-xl shadow-[var(--bw-shadow)] pointer-events-auto"
+            >
+              <DomainDossierContent domainId={currentDomain.id} onClose={closeDossier} />
+            </aside>
+          )}
+        </>
+      )}
+
+      {/* Mobile Bottom Sheet (< 820px) */}
+      {isMobile && !hudHidden && (
+        <BottomSheet
+          isOpen={catalogOpen || Boolean(currentDomain)}
+          titleLabel={catalogOpen ? 'Catálogo de Islas de Battleworld' : currentDomain?.name ?? 'Dominio'}
+          onClose={() => {
+            if (catalogOpen) {
+              isCatalogOpen.value = false;
+            } else {
+              closeDossier();
+            }
           }}
         >
-          {isFlatMap.value ? 'Ver Globo 3D' : 'Ver Mapa Plano'}
-        </button>
+          {catalogOpen ? (
+            <CatalogPanel isMobile onClose={() => (isCatalogOpen.value = false)} />
+          ) : currentDomain ? (
+            <DomainDossierContent domainId={currentDomain.id} onClose={closeDossier} />
+          ) : null}
+        </BottomSheet>
+      )}
 
-        <button
-          type="button"
-          class="bw-btn h-11 px-4 rounded-xl text-xs md:text-sm font-semibold border border-[var(--bw-border)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-gold)]"
-          aria-pressed={allSealsBroken.value}
-          onClick={() => toggleAllSeals()}
-        >
-          {allSealsBroken.value ? 'Volver a sellar' : 'Romper los sellos'}
-        </button>
+      {/* Bottom Controls & 13-Chapter Secret Wars Calendar */}
+      {!hudHidden && (
+        <footer class="safe-bottom px-3 md:px-5 pb-2.5 space-y-2 pointer-events-auto z-20">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              data-testid="btn-toggle-flat"
+              class="bw-btn h-10 px-3.5 rounded-xl text-xs md:text-sm font-semibold border border-[var(--bw-border)] bg-[var(--bw-bg-elevated)] backdrop-blur-md"
+              aria-pressed={isFlatMap.value}
+              onClick={() => {
+                isFlatMap.value = !isFlatMap.value;
+              }}
+            >
+              {isFlatMap.value ? 'Ver Globo 3D' : 'Ver Mapa Plano'}
+            </button>
 
-        <button
-          type="button"
-          class="bw-btn h-11 px-4 rounded-xl text-xs md:text-sm font-semibold border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md"
-          onClick={() => {
-            const next =
-              planetLook.value === 'kintsugi' ? 'cine' : planetLook.value === 'cine' ? 'comic' : 'kintsugi';
-            setPlanetLook(next);
-          }}
-        >
-          Estilo: {planetLook.value === 'kintsugi' ? 'Kintsugi' : planetLook.value === 'cine' ? 'Cine' : 'Cómic'}
-        </button>
+            <button
+              type="button"
+              data-testid="btn-toggle-seals"
+              class="bw-btn h-10 px-3.5 rounded-xl text-xs md:text-sm font-semibold border border-[var(--bw-border)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-gold)]"
+              aria-pressed={allSealsBroken.value}
+              onClick={() => toggleAllSeals()}
+            >
+              {allSealsBroken.value ? 'Volver a sellar' : 'Romper los sellos'}
+            </button>
 
-        <div
-          role="group"
-          aria-label="Filtro de arcos 3D por facción"
-          class="flex items-center gap-1 px-2 py-1 rounded-xl border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md overflow-x-auto max-w-full"
-          data-testid="faction-arcs-bar"
-        >
-          {FACTION_CHIPS.map((chip) => {
-            const active = activeFactionFilter.value === chip.id;
-            return (
-              <button
-                key={chip.id}
-                type="button"
-                aria-pressed={active}
-                data-testid={`faction-chip-${chip.id}`}
-                onClick={() => {
-                  activeFactionFilter.value = chip.id;
-                }}
-                class={`bw-btn h-9 px-2.5 rounded-lg text-xs font-medium whitespace-nowrap ${
-                  active
-                    ? 'bg-[var(--bw-gold)] text-[#090c0a] font-semibold'
-                    : 'text-[var(--bw-ink-muted)]'
-                }`}
-              >
-                {chip.label}
-              </button>
-            );
-          })}
-        </div>
-      </footer>
+            <button
+              type="button"
+              data-testid="btn-cycle-look"
+              class="bw-btn h-10 px-3.5 rounded-xl text-xs md:text-sm font-semibold border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md"
+              onClick={() => {
+                const next =
+                  planetLook.value === 'kintsugi' ? 'cine' : planetLook.value === 'cine' ? 'comic' : 'kintsugi';
+                setPlanetLook(next);
+              }}
+            >
+              Estilo: {planetLook.value === 'kintsugi' ? 'Kintsugi' : planetLook.value === 'cine' ? 'Cine' : 'Cómic'}
+            </button>
+
+            {!isMobile && engineInstance && (
+              <div class="inline-flex items-center rounded-xl border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md overflow-hidden">
+                <button
+                  type="button"
+                  aria-label="Acercar cámara"
+                  onClick={() =>
+                    engineInstance.globeCam.flyTo(
+                      { zoom: Math.min(1.48, engineInstance.globeCam.view.zoom + 0.22) },
+                      0.55
+                    )
+                  }
+                  class="bw-btn w-9 h-10 text-sm font-bold"
+                >
+                  +
+                </button>
+                <button
+                  type="button"
+                  aria-label="Alejar cámara"
+                  onClick={() =>
+                    engineInstance.globeCam.flyTo(
+                      { zoom: Math.max(0, engineInstance.globeCam.view.zoom - 0.22) },
+                      0.55
+                    )
+                  }
+                  class="bw-btn w-9 h-10 text-sm font-bold border-l border-[var(--bw-border-subtle)]"
+                >
+                  −
+                </button>
+              </div>
+            )}
+
+            <div
+              role="group"
+              aria-label="Filtro de arcos 3D por facción"
+              class="bw-chip-track flex items-center gap-1 px-2 py-1 rounded-xl border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md max-w-full"
+              data-testid="faction-arcs-bar"
+            >
+              {FACTION_CHIPS.map((chip) => {
+                const active = activeFactionFilter.value === chip.id;
+                return (
+                  <button
+                    key={chip.id}
+                    type="button"
+                    aria-pressed={active}
+                    data-testid={`faction-chip-${chip.id}`}
+                    onClick={() => {
+                      activeFactionFilter.value = chip.id;
+                    }}
+                    class={`bw-btn h-8 px-2.5 rounded-lg text-xs font-medium whitespace-nowrap ${
+                      active
+                        ? 'bg-[var(--bw-gold)] text-[#090c0a] font-semibold'
+                        : 'text-[var(--bw-ink-muted)]'
+                    }`}
+                  >
+                    {chip.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <SecretWarsCalendar />
+        </footer>
+      )}
     </div>
   );
 }
