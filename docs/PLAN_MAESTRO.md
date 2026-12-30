@@ -10,7 +10,7 @@
 - [x] **Fase 2:** Base de Datos Canónica Completa — 41 Dominios + El Escudo + Knowhere, Perfiles Marvel OHOTMU (1–7), Filtro Anti-Spoilers y Lore Diferido (`7/7` tests en verde).
 - [x] **Fase 3:** Pipeline Offline de Pre-Horneado (`field.bin`, Placas Kintsugi `shards.bin`, Atlas de Materiales `.webp` y 42 Mini-Islas 2.5D) (`4/4` tests en verde).
 - [x] **Fase 4:** Motor 3D Core — Globo Kintsugi, Morphing Globo 3D ↔ Mapa Plano y 3 Apariencias Visuales (*Kintsugi*, *Cine*, *Cómic*) (`4/4` tests en verde).
-- [ ] **Fase 5:** Monumentos 3D Instanciados (`InstancedMesh`), El Escudo, Knowhere y Arcos Dorados de Facción.
+- [x] **Fase 5:** Monumentos 3D Instanciados (`InstancedMesh`), El Escudo, Knowhere y Arcos Dorados de Facción (`4/4` tests en verde).
 - [ ] **Fase 6:** Mini-Escenas Vivas de Combate por Streaming (*Pool* reciclable de 12 huesos bajo demanda).
 - [ ] **Fase 7:** Interfaz Adaptativa Dual — Cockpit de Escritorio + Bottom Sheet Táctil Móvil + Catálogo de Islas.
 - [ ] **Fase 8:** Dossier con Radar SVG OHOTMU + Arena «Choque de Dominios 1v1» (*Lazy*) + Recorrido Guiado de 6 Actos (*Lazy*).
@@ -85,9 +85,9 @@ flowchart LR
 - **Implementado en:** `src/engine/GlobeProjection.ts`, `src/engine/GlobeCamera.ts`, `src/engine/DomainStateMachine.ts`, `src/engine/KintsugiShaders.ts`, `src/engine/BattleworldEngine.ts` y `src/components/GlobeCanvas.tsx`.
 - **Cobertura de tests (`tests/phase4-globe-engine.test.ts`):** Proyección continua esférica ↔ plana ovalada, *picking* analítico O(1) en ambos modos, encuadre óptico `setViewOffset` con `insets`, cocción cerámica escalonada con convergencia exacta a reposo (`0% GPU`) y `BufferGeometry` zero-copy sin atributo `position` redundante.
 
-### Fase 5: Monumentos 3D Instanciados, El Escudo, Knowhere y Arcos de Facción
-- **A construir:** `InstancedMonuments.ts` (Castillo Doom + Yggdrasil, volcanes, pirámides, torres Stark, saloon 1872, Centinela, muralla de El Escudo con torreones), `KnowhereMoon.ts` y `FactionArcs3D.ts`.
-- **Test obligatorio (`tests/phase5-monuments-and-arcs.test.ts`):** Límite estricto de *draw calls* (`<= 12`), orientación sobre normales locales, morphing en vista plana y geometría de arcos Bezier.
+### Fase 5: Monumentos 3D Instanciados, El Escudo, Knowhere y Arcos de Facción ✅
+- **Implementado en:** `src/engine/InstancedMonuments.ts`, `src/engine/KnowhereMoon.ts`, `src/engine/FactionArcs3D.ts`, `src/engine/BattleworldEngine.ts`, `src/components/GlobeCanvas.tsx` y `src/App.tsx`.
+- **Cobertura de tests (`tests/phase5-monuments-and-arcs.test.tsx`):** Presupuesto estricto `<= 6` *draw calls* para los 41 dominios superficiales + muralla continua artillada de El Escudo (`#41`), escalado de densidad en perfil móvil `Low`, órbita y proyección Globo ↔ Plano de Knowhere (`#42`) en 1 malla unificada, y arcos Bezier 3D por facción/vecinos con radio `>= 1.02` sin atravesar nunca el planeta.
 
 ### Fase 6: Mini-Escenas Vivas de Combate por Streaming
 - **A construir:** `ActorScenePool.ts` con esqueleto procedural de 12 huesos por textura (`uBones`) que hidrata únicamente la pelea del territorio enfocado (*Steve Rogers vs Red King*, *Corte de Doom*, *Caballeros de Khonshu*, *Horda Zombi*, *Ultrones*, etc.) más etiquetas flotantes sin solapamiento.
