@@ -178,6 +178,7 @@ export const planetLook = signal<PlanetLook>(
 
 export const isFlatMap = signal<boolean>(false);
 export const isSceneCloseup = signal<boolean>(false);
+export const isOrbitDragMode = signal<boolean>(false);
 export const isAutoSpin = signal<boolean>(true);
 export const cinemaHudHidden = signal<boolean>(false);
 

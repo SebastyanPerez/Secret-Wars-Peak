@@ -8,6 +8,7 @@ import {
   hoveredDomainId,
   isAutoSpin,
   isFlatMap,
+  isOrbitDragMode,
   isSceneCloseup,
   openedDomainIds,
   planetLook,
@@ -75,6 +76,9 @@ export function GlobeCanvas({ onEngineReady }: GlobeCanvasProps) {
       effect(() => {
         engine.setFactionFilter(activeFactionFilter.value);
       }),
+      effect(() => {
+        engine.globeCam.orbitDragMode = isOrbitDragMode.value;
+      }),
     ];
 
     const onPointerMove = (e: PointerEvent) => {
@@ -117,7 +121,7 @@ export function GlobeCanvas({ onEngineReady }: GlobeCanvasProps) {
       tabIndex={0}
       role="application"
       aria-label="Mapa 3D interactivo de Battleworld"
-      class="fixed inset-0 w-full h-full touch-none cursor-grab active:cursor-grabbing"
+      class="fixed inset-0 w-full h-full touch-none pointer-events-auto cursor-grab active:cursor-grabbing"
       data-testid="globe-stage"
     >
       {webglError && (

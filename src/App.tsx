@@ -32,6 +32,7 @@ import {
   isCommandPaletteOpen,
   isCreditsOpen,
   isFlatMap,
+  isOrbitDragMode,
   isSceneCloseup,
   openedDomainIds,
   parseDeepLinkHash,
@@ -69,6 +70,8 @@ export function App() {
   const [ArenaModalComp, setArenaModalComp] = useState<ComponentType | null>(null);
   const [BriefingDirectorComp, setBriefingDirectorComp] = useState<ComponentType | null>(null);
   const [CommandPaletteComp, setCommandPaletteComp] = useState<ComponentType | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [timelineTrayOpen, setTimelineTrayOpen] = useState(false);
 
   // On-Demand Lazy Chunks (0 KB on initial mobile boot!)
   useEffect(() => {
@@ -186,6 +189,15 @@ export function App() {
       } else if (e.key === 'ArrowDown' || lower === 's') {
         e.preventDefault();
         engineInstance.globeCam.panByDegrees(0, -stepDeg);
+      } else if (lower === 'q') {
+        e.preventDefault();
+        engineInstance.globeCam.orbitByPixels(75, 0);
+      } else if (lower === 'e') {
+        e.preventDefault();
+        engineInstance.globeCam.orbitByPixels(-75, 0);
+      } else if (lower === 'r') {
+        e.preventDefault();
+        engineInstance.globeCam.resetOrbit();
       } else if (e.key === '+' || e.key === '=') {
         e.preventDefault();
         engineInstance.globeCam.zoomBy(0.14);
@@ -293,18 +305,18 @@ export function App() {
       engineInstance.setInsets({
         left: 0,
         right: 0,
-        top: 68,
-        bottom: mobileSheetOpen ? Math.round(vh * 0.48) : 84,
+        top: 56,
+        bottom: mobileSheetOpen ? Math.round(vh * 0.48) : timelineTrayOpen ? 124 : 60,
       });
     } else {
       engineInstance.setInsets({
         left: catalogOpen ? 364 : 0,
         right: currentId > 0 ? 404 : 0,
-        top: 72,
-        bottom: 92,
+        top: 60,
+        bottom: timelineTrayOpen ? 132 : 68,
       });
     }
-  }, [engineInstance, isMobile, catalogOpen, currentId, hudHidden]);
+  }, [engineInstance, isMobile, catalogOpen, currentId, hudHidden, timelineTrayOpen]);
 
   const closeDossier = () => {
     isSceneCloseup.value = false;
@@ -339,61 +351,87 @@ export function App() {
         </button>
       )}
 
-      {/* Top Adaptive Cockpit Bar (single-row title + horizontal pill strip on narrow 360px phones) */}
+      {/* Minimalist Top Bar (Clean 1-row layout with collapsible Ajustes popover) */}
       {!hudHidden && (
-        <header class="safe-top px-3 md:px-5 pt-2 flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-1.5 pointer-events-auto z-20">
-          <div class="flex items-center justify-between md:justify-start gap-2.5">
-            <div class="flex items-center gap-2.5">
-              <button
-                type="button"
-                data-testid="btn-toggle-catalog"
-                aria-expanded={catalogOpen}
-                onClick={() => {
-                  isCatalogOpen.value = !catalogOpen;
-                }}
-                class={`bw-btn min-h-[38px] md:min-h-[42px] px-3 md:px-3.5 rounded-xl text-xs md:text-sm font-semibold border backdrop-blur-md flex items-center gap-1.5 ${
-                  catalogOpen
-                    ? 'bw-btn-primary bg-[var(--bw-gold)] text-[#090c0a] border-[var(--bw-gold)]'
-                    : 'bg-[var(--bw-bg-elevated)] text-[var(--bw-ink)] border-[var(--bw-border)]'
-                }`}
-              >
-                <span>☰ Islas</span>
-                <span class="font-mono text-[11px] opacity-80">
-                  {openCount}/42
-                </span>
-              </button>
-
-              <div>
-                <h1 class="font-display text-lg sm:text-xl md:text-3xl font-bold tracking-wide text-[var(--bw-ink)] drop-shadow leading-none">
-                  Battleworld
-                </h1>
-                <p class="hidden sm:block text-[11px] md:text-xs text-[var(--bw-ink-muted)]">
-                  Un planeta roto, unido con oro por el Dios Emperador Doom.
-                </p>
-              </div>
-            </div>
-
-            <div
-              class="md:hidden px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold border border-[var(--bw-border)] bg-[var(--bw-bg-elevated)] backdrop-blur-md shrink-0"
-              aria-hidden="true"
+        <header class="safe-top relative px-3 md:px-5 pt-2 flex items-center justify-between gap-2 pointer-events-auto z-20">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              data-testid="btn-toggle-catalog"
+              aria-expanded={catalogOpen}
+              onClick={() => {
+                isCatalogOpen.value = !catalogOpen;
+              }}
+              class={`bw-btn min-h-[38px] md:min-h-[40px] px-3 md:px-3.5 rounded-xl text-xs md:text-sm font-semibold border backdrop-blur-md flex items-center gap-1.5 shrink-0 ${
+                catalogOpen
+                  ? 'bw-btn-primary bg-[var(--bw-gold)] text-[#090c0a] border-[var(--bw-gold)]'
+                  : 'bg-[var(--bw-bg-elevated)] text-[var(--bw-ink)] border-[var(--bw-border)]'
+              }`}
             >
-              {effectiveQualityTier.value.toUpperCase()}
+              <span>☰ Islas</span>
+              <span class="font-mono text-[11px] opacity-80">{openCount}/42</span>
+            </button>
+
+            <div class="min-w-0">
+              <h1 class="font-display text-lg sm:text-xl md:text-2xl font-bold tracking-wide text-[var(--bw-ink)] drop-shadow leading-none truncate">
+                Battleworld
+              </h1>
+              <p class="hidden lg:block text-[11px] text-[var(--bw-ink-muted)] truncate">
+                Arrastra para girar · Clic derecho o botón 360° para orbitar perspectiva · Rueda para zoom
+              </p>
             </div>
           </div>
 
-          <div class="bw-chip-track flex items-center gap-1.5 max-w-full">
+          <div class="flex items-center gap-1.5 shrink-0">
+            {/* 360° Perspective Orbit Toggle + Reset */}
+            <div class="inline-flex items-center rounded-xl border border-[var(--bw-border)] bg-[var(--bw-bg-elevated)] backdrop-blur-md overflow-hidden">
+              <button
+                type="button"
+                data-testid="btn-toggle-orbit-mode"
+                aria-pressed={isOrbitDragMode.value}
+                title="Alternar entre Girar Planeta y Orbitar Perspectiva 360° (también con clic derecho o Shift+arrastrar)"
+                onClick={() => {
+                  isOrbitDragMode.value = !isOrbitDragMode.value;
+                  kintsugiAudio.playCommandTick();
+                }}
+                class={`bw-btn min-h-[36px] md:min-h-[38px] px-2.5 md:px-3 text-xs font-semibold flex items-center gap-1.5 ${
+                  isOrbitDragMode.value
+                    ? 'bw-btn-primary bg-[var(--bw-gold)] text-[#090c0a]'
+                    : 'text-[var(--bw-ink)]'
+                }`}
+              >
+                <span>↻</span>
+                <span class="hidden sm:inline">
+                  {isOrbitDragMode.value ? 'Perspectiva 360°' : 'Orbitar 360°'}
+                </span>
+              </button>
+              <button
+                type="button"
+                data-testid="btn-reset-orbit"
+                title="Restablecer ángulo de cámara al Norte (R)"
+                aria-label="Restablecer perspectiva"
+                onClick={() => {
+                  isOrbitDragMode.value = false;
+                  engineInstance?.globeCam.resetOrbit();
+                  kintsugiAudio.playCommandTick();
+                }}
+                class="bw-btn min-h-[36px] md:min-h-[38px] px-2 text-xs text-[var(--bw-ink-muted)] border-l border-[var(--bw-border-subtle)]"
+              >
+                ↺
+              </button>
+            </div>
+
             <button
               type="button"
               data-testid="btn-open-command-palette"
-              title="Abrir paleta de comandos (Ctrl+K)"
+              title="Buscar o ejecutar comando (Ctrl+K)"
               onClick={() => {
                 isCommandPaletteOpen.value = true;
                 kintsugiAudio.playCommandTick();
               }}
-              class="bw-btn hidden sm:inline-flex min-h-[36px] md:min-h-[38px] px-3 rounded-xl text-xs font-mono font-medium border border-[var(--bw-border)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-gold)] items-center gap-1.5 shrink-0"
+              class="bw-btn hidden sm:inline-flex min-h-[36px] md:min-h-[38px] px-2.5 rounded-xl text-xs font-mono font-medium border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-gold)] items-center gap-1"
             >
               <span>⌘K</span>
-              <span class="font-sans">Comandos</span>
             </button>
 
             <button
@@ -407,69 +445,117 @@ export function App() {
                   kintsugiAudio.playCommandTick();
                 }
               }}
-              class="bw-btn min-h-[36px] md:min-h-[38px] px-2.5 rounded-xl text-xs font-medium border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-ink)] shrink-0"
+              class="bw-btn min-h-[36px] md:min-h-[38px] px-2.5 rounded-xl text-xs font-medium border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-ink)]"
             >
               {audioMuted.value ? '🔇' : '🔊'}
             </button>
 
             <button
               type="button"
-              data-testid="btn-open-credits"
-              onClick={() => {
-                isCreditsOpen.value = true;
-                kintsugiAudio.playCommandTick();
-              }}
-              class="bw-btn min-h-[36px] md:min-h-[38px] px-2.5 rounded-xl text-xs font-medium border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-ink-muted)] whitespace-nowrap shrink-0"
+              data-testid="btn-toggle-settings"
+              aria-expanded={settingsOpen}
+              aria-label="Abrir ajustes de visualización"
+              onClick={() => setSettingsOpen((v) => !v)}
+              class={`bw-btn min-h-[36px] md:min-h-[38px] px-2.5 md:px-3 rounded-xl text-xs font-semibold border backdrop-blur-md ${
+                settingsOpen
+                  ? 'bw-btn-primary bg-[var(--bw-gold)] text-[#090c0a] border-[var(--bw-gold)]'
+                  : 'bg-[var(--bw-bg-elevated)] text-[var(--bw-ink)] border-[var(--bw-border-subtle)]'
+              }`}
             >
-              ★ Créditos
+              ⚙ <span class="hidden md:inline">Ajustes</span>
             </button>
+          </div>
 
-            <button
-              type="button"
-              data-testid="btn-toggle-theme"
-              aria-label="Cambiar tema visual"
-              onClick={() => {
-                setThemeMode(themeMode.value === 'dark' ? 'parchment' : 'dark');
-              }}
-              class="bw-btn min-h-[36px] md:min-h-[38px] px-2.5 md:px-3 rounded-xl text-xs font-medium border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-ink)] whitespace-nowrap shrink-0"
-            >
-              {themeMode.value === 'dark' ? '☀ Pergamino' : '☾ Imperial'}
-            </button>
+          {/* Collapsible Settings Popover (keeps screen clean while remaining 1 click away & mounted in DOM) */}
+          <div
+            data-testid="settings-popover"
+            class={`absolute right-3 md:right-5 top-full mt-2 w-72 p-3.5 rounded-2xl border border-[var(--bw-border)] bg-[var(--bw-bg-panel)] backdrop-blur-xl shadow-[var(--bw-shadow)] space-y-2.5 transition-all z-30 ${
+              settingsOpen
+                ? 'opacity-100 translate-y-0 pointer-events-auto'
+                : 'opacity-0 -translate-y-1 pointer-events-none'
+            }`}
+          >
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] uppercase tracking-wider text-[var(--bw-gold)]">
+                Preferencias y Motor 3D
+              </span>
+              <span
+                class="px-2 py-0.5 rounded-full text-[10px] font-mono border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-chip)]"
+                data-testid="hardware-badge"
+              >
+                {activeTierBudget.value.label} · {effectiveQualityTier.value.toUpperCase()} · {planetLook.value}
+              </span>
+            </div>
 
-            <button
-              type="button"
-              data-testid="btn-toggle-spoilers"
-              aria-pressed={includeSpoilers.value}
-              onClick={() => {
-                includeSpoilers.value = !includeSpoilers.value;
-              }}
-              class="bw-btn min-h-[36px] md:min-h-[38px] px-2.5 md:px-3 rounded-xl text-xs font-medium border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-ink-muted)] whitespace-nowrap shrink-0"
-            >
-              Cine: {includeSpoilers.value ? 'Sí' : 'No'}
-            </button>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                data-testid="btn-toggle-theme"
+                aria-label="Cambiar tema visual"
+                onClick={() => {
+                  setThemeMode(themeMode.value === 'dark' ? 'parchment' : 'dark');
+                }}
+                class="bw-btn h-9 px-2.5 rounded-xl text-xs font-medium border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-card)] text-[var(--bw-ink)]"
+              >
+                {themeMode.value === 'dark' ? '☀ Pergamino' : '☾ Imperial'}
+              </button>
 
-            <label class="inline-flex items-center shrink-0">
-              <span class="sr-only">Nivel de calidad gráfica</span>
+              <button
+                type="button"
+                data-testid="btn-toggle-spoilers"
+                aria-pressed={includeSpoilers.value}
+                onClick={() => {
+                  includeSpoilers.value = !includeSpoilers.value;
+                }}
+                class="bw-btn h-9 px-2.5 rounded-xl text-xs font-medium border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-card)] text-[var(--bw-ink)]"
+              >
+                Cine: {includeSpoilers.value ? 'Sí' : 'No'}
+              </button>
+            </div>
+
+            <label class="block space-y-1">
+              <span class="block text-[10px] font-mono uppercase text-[var(--bw-ink-muted)]">
+                Calidad Gráfica WebGL2
+              </span>
               <select
                 data-testid="select-quality-tier"
                 value={qualityPreference.value}
                 onChange={(e) => {
                   setQualityPreference((e.currentTarget as HTMLSelectElement).value as QualityPreference);
                 }}
-                class="min-h-[36px] md:min-h-[38px] px-2.5 rounded-xl text-xs font-medium border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] text-[var(--bw-ink)] backdrop-blur-md cursor-pointer focus:outline-none focus:border-[var(--bw-gold)]"
+                class="w-full h-9 px-2.5 rounded-xl text-xs font-medium border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-card)] text-[var(--bw-ink)] cursor-pointer focus:outline-none focus:border-[var(--bw-gold)]"
               >
-                <option value="auto">GPU: Auto</option>
-                <option value="low">GPU: Low</option>
-                <option value="mid">GPU: Mid</option>
-                <option value="ultra">GPU: Ultra</option>
+                <option value="auto">GPU: Auto ({effectiveQualityTier.value.toUpperCase()})</option>
+                <option value="low">GPU: Low (Ahorro Móvil)</option>
+                <option value="mid">GPU: Mid (Balanceado)</option>
+                <option value="ultra">GPU: Ultra (Escritorio)</option>
               </select>
             </label>
 
-            <div
-              class="hidden md:inline-flex px-3 py-1.5 rounded-full text-[11px] font-medium border border-[var(--bw-border)] bg-[var(--bw-bg-elevated)] backdrop-blur-md whitespace-nowrap shrink-0"
-              data-testid="hardware-badge"
-            >
-              {activeTierBudget.value.label} · {effectiveQualityTier.value.toUpperCase()} · {planetLook.value}
+            <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-[var(--bw-border-subtle)]">
+              <button
+                type="button"
+                onClick={() => {
+                  setSettingsOpen(false);
+                  cinemaHudHidden.value = true;
+                }}
+                class="bw-btn h-9 px-2.5 rounded-xl text-xs font-medium border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-chip)] text-[var(--bw-ink-muted)]"
+              >
+                🎬 Modo Cine (H)
+              </button>
+
+              <button
+                type="button"
+                data-testid="btn-open-credits"
+                onClick={() => {
+                  setSettingsOpen(false);
+                  isCreditsOpen.value = true;
+                  kintsugiAudio.playCommandTick();
+                }}
+                class="bw-btn h-9 px-2.5 rounded-xl text-xs font-medium border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-chip)] text-[var(--bw-gold)]"
+              >
+                ★ Créditos
+              </button>
             </div>
           </div>
         </header>
@@ -521,27 +607,71 @@ export function App() {
         </BottomSheet>
       )}
 
-      {/* Bottom Controls & 13-Chapter Secret Wars Calendar */}
+      {/* Streamlined Bottom Dock + Collapsible Arcs & 13-Chapter Calendar Tray */}
       {!hudHidden && (
-        <footer class="safe-bottom px-3 md:px-5 pb-2.5 space-y-2 pointer-events-auto z-20">
-          <div class="bw-chip-track flex items-center gap-1.5 max-w-full">
+        <footer class="safe-bottom px-3 md:px-5 pb-2.5 flex flex-col items-center gap-2 z-20">
+          {/* Collapsible Faction Arcs & 13-Chapter Timeline Tray */}
+          <div
+            data-testid="timeline-and-arcs-tray"
+            class={`w-full max-w-5xl space-y-1.5 transition-all ${
+              timelineTrayOpen || activeFactionFilter.value !== 'all'
+                ? 'opacity-100 translate-y-0 pointer-events-auto max-h-40'
+                : 'opacity-0 translate-y-2 pointer-events-none max-h-0 overflow-hidden'
+            }`}
+          >
+            <div class="flex justify-center">
+              <div
+                role="group"
+                aria-label="Filtro de arcos 3D por facción"
+                class="bw-chip-track inline-flex items-center gap-1 px-2 py-1 rounded-xl border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md max-w-full"
+                data-testid="faction-arcs-bar"
+              >
+                {FACTION_CHIPS.map((chip) => {
+                  const active = activeFactionFilter.value === chip.id;
+                  return (
+                    <button
+                      key={chip.id}
+                      type="button"
+                      aria-pressed={active}
+                      data-testid={`faction-chip-${chip.id}`}
+                      onClick={() => {
+                        activeFactionFilter.value = chip.id;
+                      }}
+                      class={`bw-btn h-7 px-2.5 rounded-lg text-xs font-medium whitespace-nowrap ${
+                        active
+                          ? 'bw-btn-primary bg-[var(--bw-gold)] text-[#090c0a] font-semibold'
+                          : 'text-[var(--bw-ink-muted)]'
+                      }`}
+                    >
+                      {chip.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <SecretWarsCalendar />
+          </div>
+
+          {/* Single Clean Floating Action Capsule */}
+          <div class="bw-chip-track inline-flex items-center gap-1.5 p-1.5 rounded-2xl border border-[var(--bw-border)] bg-[var(--bw-bg-elevated)] backdrop-blur-xl shadow-[var(--bw-shadow)] max-w-full pointer-events-auto">
             <button
               type="button"
               data-testid="btn-toggle-flat"
-              class="bw-btn h-9 md:h-10 px-3 md:px-3.5 rounded-xl text-xs md:text-sm font-semibold border border-[var(--bw-border)] bg-[var(--bw-bg-elevated)] backdrop-blur-md whitespace-nowrap shrink-0"
+              class="bw-btn h-9 px-3 rounded-xl text-xs font-semibold border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-chip)] whitespace-nowrap shrink-0"
               aria-pressed={isFlatMap.value}
               onClick={() => {
                 isFlatMap.value = !isFlatMap.value;
                 kintsugiAudio.playCameraWhoosh();
               }}
             >
-              {isFlatMap.value ? 'Ver Globo 3D' : 'Ver Mapa Plano'}
+              {isFlatMap.value ? '🌐 Globo 3D' : '🗺 Mapa Plano'}
             </button>
 
             <button
               type="button"
               data-testid="btn-toggle-seals"
-              class="bw-btn h-9 md:h-10 px-3 md:px-3.5 rounded-xl text-xs md:text-sm font-semibold border border-[var(--bw-border)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-gold)] whitespace-nowrap shrink-0"
+              class="bw-btn h-9 px-3 rounded-xl text-xs font-semibold border border-[var(--bw-border)] bg-[var(--bw-bg-chip)] text-[var(--bw-gold)] whitespace-nowrap shrink-0"
               aria-pressed={allSealsBroken.value}
               onClick={() => {
                 toggleAllSeals();
@@ -554,7 +684,7 @@ export function App() {
             <button
               type="button"
               data-testid="btn-cycle-look"
-              class="bw-btn h-9 md:h-10 px-3 md:px-3.5 rounded-xl text-xs md:text-sm font-semibold border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md whitespace-nowrap shrink-0"
+              class="bw-btn h-9 px-3 rounded-xl text-xs font-semibold border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-chip)] whitespace-nowrap shrink-0"
               onClick={() => {
                 const next =
                   planetLook.value === 'kintsugi' ? 'cine' : planetLook.value === 'cine' ? 'comic' : 'kintsugi';
@@ -574,7 +704,7 @@ export function App() {
                 }
                 isArenaOpen.value = true;
               }}
-              class="bw-btn h-9 md:h-10 px-3 md:px-3.5 rounded-xl text-xs md:text-sm font-semibold border border-[var(--bw-border)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-gold-bright)] whitespace-nowrap shrink-0"
+              class="bw-btn h-9 px-3 rounded-xl text-xs font-semibold border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-chip)] text-[var(--bw-gold-bright)] whitespace-nowrap shrink-0"
             >
               ⚔ Arena 1v1
             </button>
@@ -591,73 +721,46 @@ export function App() {
                   isBriefingActive.value = false;
                 }
               }}
-              class="bw-btn h-9 md:h-10 px-3 md:px-3.5 rounded-xl text-xs md:text-sm font-semibold border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-emerald)] whitespace-nowrap shrink-0"
+              class="bw-btn h-9 px-3 rounded-xl text-xs font-semibold border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-chip)] text-[var(--bw-emerald)] whitespace-nowrap shrink-0"
             >
-              {isBriefingActive.value ? '⏹ Salir Tour' : '🎬 Recorrido (6 Actos)'}
+              {isBriefingActive.value ? '⏹ Salir Tour' : '🎬 Tour'}
+            </button>
+
+            <button
+              type="button"
+              data-testid="btn-toggle-timeline-tray"
+              aria-expanded={timelineTrayOpen}
+              onClick={() => setTimelineTrayOpen((v) => !v)}
+              class={`bw-btn h-9 px-3 rounded-xl text-xs font-semibold border whitespace-nowrap shrink-0 ${
+                timelineTrayOpen || activeFactionFilter.value !== 'all'
+                  ? 'bw-btn-primary bg-[var(--bw-gold)] text-[#090c0a] border-[var(--bw-gold)]'
+                  : 'border-[var(--bw-border-subtle)] bg-[var(--bw-bg-chip)] text-[var(--bw-ink-muted)]'
+              }`}
+            >
+              🧭 Capítulos y Arcos
             </button>
 
             {!isMobile && engineInstance && (
-              <div class="inline-flex items-center rounded-xl border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md overflow-hidden">
+              <div class="inline-flex items-center rounded-xl border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-chip)] overflow-hidden shrink-0">
                 <button
                   type="button"
                   aria-label="Acercar cámara"
-                  onClick={() =>
-                    engineInstance.globeCam.flyTo(
-                      { zoom: Math.min(1.48, engineInstance.globeCam.view.zoom + 0.22) },
-                      0.55
-                    )
-                  }
-                  class="bw-btn w-9 h-10 text-sm font-bold"
+                  onClick={() => engineInstance.globeCam.zoomBy(0.2)}
+                  class="bw-btn w-8 h-9 text-sm font-bold"
                 >
                   +
                 </button>
                 <button
                   type="button"
                   aria-label="Alejar cámara"
-                  onClick={() =>
-                    engineInstance.globeCam.flyTo(
-                      { zoom: Math.max(0, engineInstance.globeCam.view.zoom - 0.22) },
-                      0.55
-                    )
-                  }
-                  class="bw-btn w-9 h-10 text-sm font-bold border-l border-[var(--bw-border-subtle)]"
+                  onClick={() => engineInstance.globeCam.zoomBy(-0.2)}
+                  class="bw-btn w-8 h-9 text-sm font-bold border-l border-[var(--bw-border-subtle)]"
                 >
                   −
                 </button>
               </div>
             )}
-
-            <div
-              role="group"
-              aria-label="Filtro de arcos 3D por facción"
-              class="bw-chip-track flex items-center gap-1 px-2 py-1 rounded-xl border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md max-w-full"
-              data-testid="faction-arcs-bar"
-            >
-              {FACTION_CHIPS.map((chip) => {
-                const active = activeFactionFilter.value === chip.id;
-                return (
-                  <button
-                    key={chip.id}
-                    type="button"
-                    aria-pressed={active}
-                    data-testid={`faction-chip-${chip.id}`}
-                    onClick={() => {
-                      activeFactionFilter.value = chip.id;
-                    }}
-                    class={`bw-btn h-8 px-2.5 rounded-lg text-xs font-medium whitespace-nowrap ${
-                      active
-                        ? 'bg-[var(--bw-gold)] text-[#090c0a] font-semibold'
-                        : 'text-[var(--bw-ink-muted)]'
-                    }`}
-                  >
-                    {chip.label}
-                  </button>
-                );
-              })}
-            </div>
           </div>
-
-          <SecretWarsCalendar />
         </footer>
       )}
     </div>
