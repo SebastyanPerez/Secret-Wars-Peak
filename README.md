@@ -8,7 +8,7 @@
 [![Vite 6](https://img.shields.io/badge/Vite_6-ES2022-646CFF?style=for-the-badge&logo=vite&logoColor=white)](vite.config.ts)
 [![Preact + Signals](https://img.shields.io/badge/Preact_+_Signals-~5.5_KB-673AB8?style=for-the-badge&logo=preact&logoColor=white)](package.json)
 [![Three.js WebGL2](https://img.shields.io/badge/Three.js-WebGL2_GLSL-049EF4?style=for-the-badge&logo=threedotjs&logoColor=white)](package.json)
-[![Vitest](https://img.shields.io/badge/Tests-44%2F44_Passing-2FD685?style=for-the-badge&logo=vitest&logoColor=050a08)](tests/)
+[![Vitest](https://img.shields.io/badge/Tests-48%2F48_Passing-2FD685?style=for-the-badge&logo=vitest&logoColor=050a08)](tests/)
 [![Vercel Edge](https://img.shields.io/badge/Deploy-Vercel_Edge_PWA-000000?style=for-the-badge&logo=vercel&logoColor=white)](vercel.json)
 
 <p align="center">
@@ -31,11 +31,11 @@
   <img src="docs/readme-assets/memory-benchmark.svg" alt="Comparativa animada de consumo de memoria RAM en celulares" width="100%" />
 </p>
 
-| Métrica Medida | WebGL Estándar | Nuestra Arquitectura (`Tier Low`) | Reducción |
+| Métrica Medida en Chromium (`ego-lite`) | WebGL Estándar | Nuestra Arquitectura (`Tier Low` Medido) | Reducción |
 | :--- | ---: | ---: | ---: |
-| **Pico de JS Heap al iniciar** | `1,200.76 MB` | **`< 38.00 MB`** | **-96.8%** |
-| **JS Heap estable navegando** | `224.65 MB` | **`~22 – 30 MB`** | **-87.0%** |
-| **VRAM (Texturas + Buffers + RTs)** | `~240 – 380 MB` | **`~18 – 26 MB`** | **-92.0%** |
+| **Pico de JS Heap al iniciar (`360×800`)** | `1,200.76 MB` | **`14.89 MB`** *(presupuesto `< 38 MB`)* | **-98.8%** |
+| **JS Heap con 42 sellos rotos + escena 3D activa** | `224.65 MB` | **`19.05 MB`** *(Cockpit PC: `23.40 MB`)* | **-91.5%** |
+| **VRAM (Texturas + Buffers cuantizados + RTs)** | `~240 – 380 MB` | **`~18 – 24 MB`** | **-93.0%** |
 | **RenderTargets extra por fotograma** | `16` (`4x MSAA` + `SSAO` + `Bloom`) | **`0`** (`AO` horneada + Oro analítico) | **-100%** |
 | **Uso de GPU con el planeta en reposo** | `60 FPS` continuos | **`0%` (*On-Demand Loop*)** | **Ahorro total** |
 
@@ -130,7 +130,7 @@ flowchart LR
 | **07** | UI Adaptativa Dual: Cockpit PC + Bottom Sheet Móvil + Catálogo 42 Islas | [`tests/phase7-adaptive-ui.test.tsx`](tests/phase7-adaptive-ui.test.tsx) (`4/4`) | ✅ Lista |
 | **08** | Radar SVG OHOTMU + Arena 1v1 de Barones (*Lazy*) + Recorrido 6 Actos (*Lazy*) | [`tests/phase8-arena-and-briefing.test.tsx`](tests/phase8-arena-and-briefing.test.tsx) (`3/3`) | ✅ Lista |
 | **09** | Paleta de Comandos `Ctrl + K` (*Lazy*) + Audio Procedural `WebAudio` (`0 KB`) | [`tests/phase9-command-and-audio.test.tsx`](tests/phase9-command-and-audio.test.tsx) (`4/4`) | ✅ Lista |
-| **10** | Gate de Presupuesto `dist/` + Auditoría E2E `< 45 MB` RAM + Deploy Vercel | `tests/phase10-production-budget.test.ts` | 🔜 Siguiente |
+| **10** | Gate de Presupuesto `dist/` + Auditoría E2E `14.89–19.05 MB` RAM + Vercel | [`tests/phase10-production-budget.test.ts`](tests/phase10-production-budget.test.ts) (`4/4`) | ✅ Lista |
 
 ---
 

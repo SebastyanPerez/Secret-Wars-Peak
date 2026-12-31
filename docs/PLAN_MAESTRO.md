@@ -15,7 +15,7 @@
 - [x] **Fase 7:** Interfaz Adaptativa Dual — Cockpit de Escritorio + Bottom Sheet Táctil Móvil + Catálogo de Islas (`4/4` tests en verde).
 - [x] **Fase 8:** Dossier con Radar SVG OHOTMU + Arena «Choque de Dominios 1v1» (*Lazy*) + Recorrido Guiado de 6 Actos (*Lazy*) (`3/3` tests en verde).
 - [x] **Fase 9:** Paleta de Comandos de Escritorio (`Ctrl + K`), Sintetizador WebAudio Kintsugi (`0 KB` MP3) y Modal de Créditos (`4/4` tests en verde).
-- [ ] **Fase 10:** Auditoría E2E de Memoria en Vivo, Gate de Presupuesto de Producción y Despliegue en Vercel.
+- [x] **Fase 10:** Auditoría E2E de Memoria en Vivo (`14.89 MB` arranque / `19.05 MB` escena 3D activa en `ego-lite`), Gate de Presupuesto de Producción (`dist/`) y Configuración Vercel (`4/4` tests en verde — **`48/48` totales**).
 
 ---
 
@@ -105,5 +105,10 @@ flowchart LR
 - **Implementado en:** `src/audio/KintsugiAudio.ts`, `src/components/lazy/CommandPalette.tsx`, `src/components/CreditsModal.tsx`, `src/components/DomainDossierContent.tsx` y `src/App.tsx`.
 - **Cobertura de tests (`tests/phase9-command-and-audio.test.tsx`):** Carga diferida de la Paleta de Comandos (`Ctrl+K` / `?`) con navegación `↑↓` + `Enter` sobre macros rápidas y los 42 territorios, atajos globales de escritorio (`WASD`/Flechas, `+/-`, `F` plano, `M` apariencia, `H` Modo Cine limpio, `Esc`), síntesis procedural `WebAudio` (`0 KB` MP3: ruptura cerámica + resonancia dorada, campanilla de selección y barrido orbital) con respeto estricto al botón *Silenciar*, y modal de créditos a los 4 repositorios open-source y `battleworld.the-full-stack.com`.
 
-### Fase 10: Auditoría E2E de Memoria y Presupuesto de Producción Vercel
-- **A construir:** Suite `tests/phase10-production-budget.test.ts` sobre `dist/` + auditoría real en navegador midiendo `usedJSHeapSize < 45 MB` en perfil móvil y verificación final de `vercel build`.
+### Fase 10: Auditoría E2E de Memoria y Presupuesto de Producción Vercel ✅
+- **Implementado en:** `tests/phase10-production-budget.test.ts`, `vercel.json`, `vite.config.ts` y auditoría E2E en vivo dentro de `ego-lite` (Chromium WebGL2) sobre `vite preview` (`dist/`).
+- **Resultados verificados en vivo (`ego-lite` + `tests/phase10-production-budget.test.ts`):**
+  - **Arranque móvil (`360×800`, `Tier Low`, WebGL2 activo):** **`14.89 MB` `usedJSHeapSize`** (`21.10 MB` total heap) frente a `1,200.76 MB` del sitio de referencia (**-98.8% de memoria**).
+  - **Escena 3D de 12 huesos activa en móvil + 42 sellos rotos + Bottom Sheet + Radar OHOTMU:** **`19.05 MB` `usedJSHeapSize`** (`0` errores de consola/WebGL).
+  - **Cockpit Desktop (`1440×900`) + Mapa Plano + Catálogo 42 Islas + Arena 1v1 diferida:** **`23.40 MB` `usedJSHeapSize`** (`0` errores).
+  - **Payload inicial comprimido (`gzip`):** **`222.4 KB` totales** (`index.html` `0.79 KB` + CSS `6.64 KB` + App `93.13 KB` + Three.js `121.85 KB`) + 3 *lazy chunks* independientes (`Arena` `2.32 KB`, `Recorrido` `2.52 KB`, `Ctrl+K` `2.88 KB`).
