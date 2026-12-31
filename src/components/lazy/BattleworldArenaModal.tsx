@@ -318,7 +318,7 @@ export default function BattleworldArenaModal() {
             type="button"
             data-testid="arena-btn-fly-winner"
             onClick={flyToWinner}
-            class="bw-btn shrink-0 min-h-[42px] px-4 rounded-xl text-xs font-semibold bg-[var(--bw-gold)] text-[#090c0a]"
+            class="bw-btn bw-btn-primary shrink-0 min-h-[42px] px-4 rounded-xl text-xs font-semibold bg-[var(--bw-gold)] text-[#090c0a]"
           >
             Volar a la escena del vencedor
           </button>

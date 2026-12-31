@@ -218,7 +218,7 @@ export default function DoomBriefingDirector() {
             data-testid="briefing-play-pause"
             aria-pressed={isPlaying}
             onClick={() => setIsPlaying((p) => !p)}
-            class="bw-btn h-9 px-3.5 rounded-xl text-xs font-semibold bg-[var(--bw-gold)] text-[#090c0a]"
+            class="bw-btn bw-btn-primary h-9 px-3.5 rounded-xl text-xs font-semibold bg-[var(--bw-gold)] text-[#090c0a]"
           >
             {isPlaying ? '⏸ Pausar' : '▶ Reproducir'}
           </button>

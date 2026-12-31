@@ -339,40 +339,49 @@ export function App() {
         </button>
       )}
 
-      {/* Top Adaptive Cockpit Bar */}
+      {/* Top Adaptive Cockpit Bar (single-row title + horizontal pill strip on narrow 360px phones) */}
       {!hudHidden && (
-        <header class="safe-top px-3 md:px-5 pt-2.5 flex flex-wrap items-center justify-between gap-2 pointer-events-auto z-20">
-          <div class="flex items-center gap-2.5">
-            <button
-              type="button"
-              data-testid="btn-toggle-catalog"
-              aria-expanded={catalogOpen}
-              onClick={() => {
-                isCatalogOpen.value = !catalogOpen;
-              }}
-              class={`bw-btn min-h-[42px] px-3.5 rounded-xl text-xs md:text-sm font-semibold border backdrop-blur-md flex items-center gap-2 ${
-                catalogOpen
-                  ? 'bg-[var(--bw-gold)] text-[#090c0a] border-[var(--bw-gold)]'
-                  : 'bg-[var(--bw-bg-elevated)] text-[var(--bw-ink)] border-[var(--bw-border)]'
-              }`}
-            >
-              <span>☰ Islas</span>
-              <span class="font-mono text-[11px] opacity-80">
-                {openCount}/42
-              </span>
-            </button>
+        <header class="safe-top px-3 md:px-5 pt-2 flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-1.5 pointer-events-auto z-20">
+          <div class="flex items-center justify-between md:justify-start gap-2.5">
+            <div class="flex items-center gap-2.5">
+              <button
+                type="button"
+                data-testid="btn-toggle-catalog"
+                aria-expanded={catalogOpen}
+                onClick={() => {
+                  isCatalogOpen.value = !catalogOpen;
+                }}
+                class={`bw-btn min-h-[38px] md:min-h-[42px] px-3 md:px-3.5 rounded-xl text-xs md:text-sm font-semibold border backdrop-blur-md flex items-center gap-1.5 ${
+                  catalogOpen
+                    ? 'bw-btn-primary bg-[var(--bw-gold)] text-[#090c0a] border-[var(--bw-gold)]'
+                    : 'bg-[var(--bw-bg-elevated)] text-[var(--bw-ink)] border-[var(--bw-border)]'
+                }`}
+              >
+                <span>☰ Islas</span>
+                <span class="font-mono text-[11px] opacity-80">
+                  {openCount}/42
+                </span>
+              </button>
 
-            <div>
-              <h1 class="font-display text-xl md:text-3xl font-bold tracking-wide text-[var(--bw-ink)] drop-shadow leading-none">
-                Battleworld
-              </h1>
-              <p class="hidden sm:block text-[11px] md:text-xs text-[var(--bw-ink-muted)]">
-                Un planeta roto, unido con oro por el Dios Emperador Doom.
-              </p>
+              <div>
+                <h1 class="font-display text-lg sm:text-xl md:text-3xl font-bold tracking-wide text-[var(--bw-ink)] drop-shadow leading-none">
+                  Battleworld
+                </h1>
+                <p class="hidden sm:block text-[11px] md:text-xs text-[var(--bw-ink-muted)]">
+                  Un planeta roto, unido con oro por el Dios Emperador Doom.
+                </p>
+              </div>
+            </div>
+
+            <div
+              class="md:hidden px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold border border-[var(--bw-border)] bg-[var(--bw-bg-elevated)] backdrop-blur-md shrink-0"
+              aria-hidden="true"
+            >
+              {effectiveQualityTier.value.toUpperCase()}
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-1.5">
+          <div class="bw-chip-track flex items-center gap-1.5 max-w-full">
             <button
               type="button"
               data-testid="btn-open-command-palette"
@@ -381,7 +390,7 @@ export function App() {
                 isCommandPaletteOpen.value = true;
                 kintsugiAudio.playCommandTick();
               }}
-              class="bw-btn hidden sm:inline-flex min-h-[38px] px-3 rounded-xl text-xs font-mono font-medium border border-[var(--bw-border)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-gold)] items-center gap-1.5"
+              class="bw-btn hidden sm:inline-flex min-h-[36px] md:min-h-[38px] px-3 rounded-xl text-xs font-mono font-medium border border-[var(--bw-border)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-gold)] items-center gap-1.5 shrink-0"
             >
               <span>⌘K</span>
               <span class="font-sans">Comandos</span>
@@ -398,7 +407,7 @@ export function App() {
                   kintsugiAudio.playCommandTick();
                 }
               }}
-              class="bw-btn min-h-[38px] px-2.5 rounded-xl text-xs font-medium border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-ink)]"
+              class="bw-btn min-h-[36px] md:min-h-[38px] px-2.5 rounded-xl text-xs font-medium border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-ink)] shrink-0"
             >
               {audioMuted.value ? '🔇' : '🔊'}
             </button>
@@ -410,7 +419,7 @@ export function App() {
                 isCreditsOpen.value = true;
                 kintsugiAudio.playCommandTick();
               }}
-              class="bw-btn min-h-[38px] px-2.5 rounded-xl text-xs font-medium border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-ink-muted)]"
+              class="bw-btn min-h-[36px] md:min-h-[38px] px-2.5 rounded-xl text-xs font-medium border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-ink-muted)] whitespace-nowrap shrink-0"
             >
               ★ Créditos
             </button>
@@ -422,7 +431,7 @@ export function App() {
               onClick={() => {
                 setThemeMode(themeMode.value === 'dark' ? 'parchment' : 'dark');
               }}
-              class="bw-btn min-h-[38px] px-3 rounded-xl text-xs font-medium border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-ink)]"
+              class="bw-btn min-h-[36px] md:min-h-[38px] px-2.5 md:px-3 rounded-xl text-xs font-medium border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-ink)] whitespace-nowrap shrink-0"
             >
               {themeMode.value === 'dark' ? '☀ Pergamino' : '☾ Imperial'}
             </button>
@@ -434,12 +443,12 @@ export function App() {
               onClick={() => {
                 includeSpoilers.value = !includeSpoilers.value;
               }}
-              class="bw-btn min-h-[38px] px-3 rounded-xl text-xs font-medium border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-ink-muted)]"
+              class="bw-btn min-h-[36px] md:min-h-[38px] px-2.5 md:px-3 rounded-xl text-xs font-medium border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-ink-muted)] whitespace-nowrap shrink-0"
             >
               Cine: {includeSpoilers.value ? 'Sí' : 'No'}
             </button>
 
-            <label class="inline-flex items-center">
+            <label class="inline-flex items-center shrink-0">
               <span class="sr-only">Nivel de calidad gráfica</span>
               <select
                 data-testid="select-quality-tier"
@@ -447,7 +456,7 @@ export function App() {
                 onChange={(e) => {
                   setQualityPreference((e.currentTarget as HTMLSelectElement).value as QualityPreference);
                 }}
-                class="min-h-[38px] px-2.5 rounded-xl text-xs font-medium border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] text-[var(--bw-ink)] backdrop-blur-md cursor-pointer focus:outline-none focus:border-[var(--bw-gold)]"
+                class="min-h-[36px] md:min-h-[38px] px-2.5 rounded-xl text-xs font-medium border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] text-[var(--bw-ink)] backdrop-blur-md cursor-pointer focus:outline-none focus:border-[var(--bw-gold)]"
               >
                 <option value="auto">GPU: Auto</option>
                 <option value="low">GPU: Low</option>
@@ -457,7 +466,7 @@ export function App() {
             </label>
 
             <div
-              class="px-3 py-1.5 rounded-full text-[11px] font-medium border border-[var(--bw-border)] bg-[var(--bw-bg-elevated)] backdrop-blur-md"
+              class="hidden md:inline-flex px-3 py-1.5 rounded-full text-[11px] font-medium border border-[var(--bw-border)] bg-[var(--bw-bg-elevated)] backdrop-blur-md whitespace-nowrap shrink-0"
               data-testid="hardware-badge"
             >
               {activeTierBudget.value.label} · {effectiveQualityTier.value.toUpperCase()} · {planetLook.value}
@@ -515,11 +524,11 @@ export function App() {
       {/* Bottom Controls & 13-Chapter Secret Wars Calendar */}
       {!hudHidden && (
         <footer class="safe-bottom px-3 md:px-5 pb-2.5 space-y-2 pointer-events-auto z-20">
-          <div class="flex flex-wrap items-center gap-1.5">
+          <div class="bw-chip-track flex items-center gap-1.5 max-w-full">
             <button
               type="button"
               data-testid="btn-toggle-flat"
-              class="bw-btn h-10 px-3.5 rounded-xl text-xs md:text-sm font-semibold border border-[var(--bw-border)] bg-[var(--bw-bg-elevated)] backdrop-blur-md"
+              class="bw-btn h-9 md:h-10 px-3 md:px-3.5 rounded-xl text-xs md:text-sm font-semibold border border-[var(--bw-border)] bg-[var(--bw-bg-elevated)] backdrop-blur-md whitespace-nowrap shrink-0"
               aria-pressed={isFlatMap.value}
               onClick={() => {
                 isFlatMap.value = !isFlatMap.value;
@@ -532,7 +541,7 @@ export function App() {
             <button
               type="button"
               data-testid="btn-toggle-seals"
-              class="bw-btn h-10 px-3.5 rounded-xl text-xs md:text-sm font-semibold border border-[var(--bw-border)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-gold)]"
+              class="bw-btn h-9 md:h-10 px-3 md:px-3.5 rounded-xl text-xs md:text-sm font-semibold border border-[var(--bw-border)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-gold)] whitespace-nowrap shrink-0"
               aria-pressed={allSealsBroken.value}
               onClick={() => {
                 toggleAllSeals();
@@ -545,7 +554,7 @@ export function App() {
             <button
               type="button"
               data-testid="btn-cycle-look"
-              class="bw-btn h-10 px-3.5 rounded-xl text-xs md:text-sm font-semibold border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md"
+              class="bw-btn h-9 md:h-10 px-3 md:px-3.5 rounded-xl text-xs md:text-sm font-semibold border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md whitespace-nowrap shrink-0"
               onClick={() => {
                 const next =
                   planetLook.value === 'kintsugi' ? 'cine' : planetLook.value === 'cine' ? 'comic' : 'kintsugi';
@@ -565,7 +574,7 @@ export function App() {
                 }
                 isArenaOpen.value = true;
               }}
-              class="bw-btn h-10 px-3.5 rounded-xl text-xs md:text-sm font-semibold border border-[var(--bw-border)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-gold-bright)]"
+              class="bw-btn h-9 md:h-10 px-3 md:px-3.5 rounded-xl text-xs md:text-sm font-semibold border border-[var(--bw-border)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-gold-bright)] whitespace-nowrap shrink-0"
             >
               ⚔ Arena 1v1
             </button>
@@ -582,7 +591,7 @@ export function App() {
                   isBriefingActive.value = false;
                 }
               }}
-              class="bw-btn h-10 px-3.5 rounded-xl text-xs md:text-sm font-semibold border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-emerald)]"
+              class="bw-btn h-9 md:h-10 px-3 md:px-3.5 rounded-xl text-xs md:text-sm font-semibold border border-[var(--bw-border-subtle)] bg-[var(--bw-bg-elevated)] backdrop-blur-md text-[var(--bw-emerald)] whitespace-nowrap shrink-0"
             >
               {isBriefingActive.value ? '⏹ Salir Tour' : '🎬 Recorrido (6 Actos)'}
             </button>

@@ -55,7 +55,7 @@ export function WelcomeGateModal() {
             type="button"
             data-testid="enter-with-spoilers"
             onClick={() => enterBattleworld(true)}
-            class="bw-btn min-h-[48px] px-4 py-2.5 rounded-2xl text-xs md:text-sm font-semibold bg-[var(--bw-gold)] text-[#090c0a] shadow-md"
+            class="bw-btn bw-btn-primary min-h-[48px] px-4 py-2.5 rounded-2xl text-xs md:text-sm font-semibold bg-[var(--bw-gold)] text-[#090c0a] shadow-md"
           >
             Entrar con todo (Cómics + Cine)
           </button>

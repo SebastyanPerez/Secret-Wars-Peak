@@ -103,9 +103,12 @@ button,
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .bw-btn:hover {
+  .bw-btn:not(.bw-btn-primary):hover {
     border-color: var(--bw-gold);
     background-color: rgba(226, 176, 73, 0.14);
+  }
+  .bw-btn-primary:hover {
+    filter: brightness(1.08);
   }
 }
 

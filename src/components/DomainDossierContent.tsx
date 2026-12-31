@@ -134,7 +134,7 @@ export function DomainDossierContent({ domainId, onClose }: DomainDossierContent
                 breakDomainSeal(dom.id);
                 kintsugiAudio.playSealBreak();
               }}
-              class="bw-btn w-full min-h-[44px] px-4 rounded-xl text-xs font-semibold bg-[var(--bw-gold)] text-[#090c0a]"
+              class="bw-btn bw-btn-primary w-full min-h-[44px] px-4 rounded-xl text-xs font-semibold bg-[var(--bw-gold)] text-[#090c0a]"
             >
               Romper este sello ahora
             </button>
@@ -191,7 +191,7 @@ export function DomainDossierContent({ domainId, onClose }: DomainDossierContent
                   isSceneCloseup.value = !isSceneCloseup.value;
                   kintsugiAudio.playCameraWhoosh();
                 }}
-                class="bw-btn w-full min-h-[42px] px-3.5 rounded-xl text-xs font-semibold bg-[var(--bw-gold)] text-[#090c0a]"
+                class="bw-btn bw-btn-primary w-full min-h-[42px] px-3.5 rounded-xl text-xs font-semibold bg-[var(--bw-gold)] text-[#090c0a]"
               >
                 {isSceneCloseup.value ? 'Alejar de la escena 3D' : 'Acércate a la escena'}
               </button>
