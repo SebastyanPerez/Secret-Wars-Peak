@@ -7,9 +7,34 @@ import {
   FLAT_HALF_H,
   FLAT_HALF_W,
   RAD2DEG,
+  wrapLonDeg,
 } from './GlobeProjection';
 
 export type PrimitiveKind = 'box' | 'cyl' | 'cone' | 'pyr' | 'dome' | 'ring';
+
+export interface StageClearingZone {
+  domainId: number;
+  lon: number;
+  lat: number;
+  scale: number;
+  upOffset: number;
+}
+
+export interface MonumentObstacleFootprint {
+  domainId: number;
+  lonDeg: number;
+  latDeg: number;
+  radiusRad: number;
+  baseUpWorld: number;
+  topUpWorld: number;
+}
+
+export function angularDistanceRad(lonADeg: number, latADeg: number, lonBDeg: number, latBDeg: number): number {
+  const dLat = (latBDeg - latADeg) * DEG2RAD;
+  const meanCosLat = Math.max(0.18, Math.cos(((latADeg + latBDeg) * 0.5) * DEG2RAD));
+  const dLon = wrapLonDeg(lonBDeg - lonADeg) * DEG2RAD * meanCosLat;
+  return Math.hypot(dLon, dLat);
+}
 
 interface InstanceRecord {
   lonRad: number;
@@ -71,7 +96,10 @@ class MonumentBuilder {
     ring: [],
   };
 
-  private readonly field: DecodedGeoField;
+  private readonly field: DecodedGeoField | null;
+  private readonly stageClearings: ReadonlyMap<number, StageClearingZone> | null;
+  private readonly heroOnlyDryRun: boolean;
+  public readonly obstacles: MonumentObstacleFootprint[] = [];
   private domainId = 1;
   private anchorLon = 0;
   private anchorLat = 0;
@@ -79,8 +107,14 @@ class MonumentBuilder {
   private seed = 1;
   private readonly tmpColor = new THREE.Color();
 
-  constructor(field: DecodedGeoField) {
+  constructor(
+    field: DecodedGeoField | null,
+    stageClearings: ReadonlyMap<number, StageClearingZone> | null = null,
+    heroOnlyDryRun = false
+  ) {
     this.field = field;
+    this.stageClearings = stageClearings;
+    this.heroOnlyDryRun = heroOnlyDryRun;
   }
 
   public begin(domainId: number, lonDeg: number, latDeg: number, scale: number, salt = 0): void {
@@ -124,11 +158,47 @@ class MonumentBuilder {
     const cosLat = Math.max(0.2, Math.cos(latDeg * DEG2RAD));
     const lonDeg = ((((this.anchorLon + (eastUnits * s * RAD2DEG) / cosLat + 180) % 360) + 360) % 360) - 180;
 
-    if (!opts.force && this.field.domainAt(lonDeg, latDeg) !== this.domainId) {
+    if (this.heroOnlyDryRun && !opts.force) {
       return false;
     }
 
-    const groundH = this.field.groundBilinearAt(lonDeg, latDeg);
+    if (!opts.force && this.field && this.field.domainAt(lonDeg, latDeg) !== this.domainId) {
+      return false;
+    }
+
+    const baseUpWorld = upUnits * s;
+    const heightWorld = hUnits * s;
+    const footprintRadiusRad = Math.max(wUnits, dUnits) * s * 0.54;
+    // Floating arches/canopies well above actor heads (baseUpWorld > 0.045) or flat ground decals (hUnits <= 0.12) don't block actors
+    const blocksGroundActors = heightWorld > 0.004 && hUnits > 0.12 && baseUpWorld < 0.045;
+
+    // Exclude procedural city buildings, trees & spires from spawning inside the active 3D character battle plaza!
+    if (!opts.force && blocksGroundActors && this.stageClearings) {
+      const stage = this.stageClearings.get(this.domainId);
+      if (stage) {
+        const dist = angularDistanceRad(lonDeg, latDeg, stage.lon, stage.lat);
+        if (dist < stage.scale * 2.45 + footprintRadiusRad) {
+          return false;
+        }
+      }
+    }
+
+    if (blocksGroundActors) {
+      this.obstacles.push({
+        domainId: this.domainId,
+        lonDeg,
+        latDeg,
+        radiusRad: footprintRadiusRad,
+        baseUpWorld,
+        topUpWorld: baseUpWorld + heightWorld,
+      });
+    }
+
+    if (this.heroOnlyDryRun) {
+      return true;
+    }
+
+    const groundH = this.field ? this.field.groundBilinearAt(lonDeg, latDeg) : 0.25;
     this.tmpColor.set(hexColor);
 
     this.buckets[kind].push({
@@ -635,19 +705,45 @@ export interface BuiltMonumentsResult {
   drawCalls: number;
   totalInstances: number;
   coveredDomainIds: Set<number>;
+  obstacles: ReadonlyArray<MonumentObstacleFootprint>;
   dispose: () => void;
 }
 
 /**
+ * Extracts exact 2D obstacle footprints of fixed hero landmarks (Castle Doom, Pyramids, Volcanoes,
+ * Stark Towers, Sentinel, Ultron, etc.) in < 0.3 ms so `computeDomainStages` places every battle troupe
+ * in an open, camera-facing plaza with zero wall/monument clipping!
+ */
+export function extractHeroLandmarkObstacles(): Map<number, MonumentObstacleFootprint[]> {
+  const dryBuilder = new MonumentBuilder(null, null, true);
+  for (const dom of DOMAINS) {
+    if (dom.id >= 41) continue;
+    const scale = Math.min(0.115, Math.max(0.036, dom.innerRadius * 0.46));
+    dryBuilder.begin(dom.id, dom.lon, dom.lat, scale);
+    populateHeroLandmarks(dryBuilder, dom.id, 1.0);
+  }
+
+  const byDomain = new Map<number, MonumentObstacleFootprint[]>();
+  for (const obs of dryBuilder.obstacles) {
+    const list = byDomain.get(obs.domainId);
+    if (list) list.push(obs);
+    else byDomain.set(obs.domainId, [obs]);
+  }
+  return byDomain;
+}
+
+/**
  * Generates ALL landmarks, cities, forests, volcanoes, pyramids, Castle Doom + Yggdrasil,
- * and the entire fortified Great Wall of The Shield (#41) in at most 6 GPU-driven InstancedMeshes!
+ * and the entire fortified Great Wall of The Shield (#41) in at most 6 GPU-driven InstancedMeshes,
+ * carving out clean plazas around `stageClearings` so 3D characters never clip into walls or towers!
  */
 export function buildInstancedMonuments(
   field: DecodedGeoField,
   sharedUniforms: Record<string, THREE.IUniform>,
-  monumentDensity = 1.0
+  monumentDensity = 1.0,
+  stageClearings: ReadonlyMap<number, StageClearingZone> | null = null
 ): BuiltMonumentsResult {
-  const builder = new MonumentBuilder(field);
+  const builder = new MonumentBuilder(field, stageClearings, false);
   const coveredDomainIds = new Set<number>();
 
   // 1. Populate Domains 1..40
@@ -660,15 +756,21 @@ export function buildInstancedMonuments(
   }
 
   // 2. Populate Domain #41: The Shield (Continuous Fortified Wall + Battlement Towers & Cannons)
+  const shieldStage = stageClearings?.get(41);
   const stepLon = monumentDensity < 0.75 ? 6 : 4;
   for (let lon = -178, idx = 0; lon < 180; lon += stepLon, idx++) {
     const lat = shieldLatAtLon(lon);
     builder.begin(41, lon, lat, 0.048, idx);
     const wallHex = idx % 3 ? '#d9b07a' : '#c99a62';
+    // Base wall + walkable upper parapet deck (top = 0.59 * 0.048 = 0.02832 world units)
     builder.add('box', 0, 0, 0, 1.5, 0.46, 0.52, wallHex, { force: true });
     builder.add('box', 0, 0, 0.5, 1.54, 0.54, 0.09, '#e6c48e', { force: true });
 
-    if (idx % 2 === 0) {
+    // Skip placing tall battlement towers along Abigail Brand's active patrol stretch on The Shield!
+    const nearPatrolStage =
+      shieldStage !== undefined && Math.abs(wrapLonDeg(lon - shieldStage.lon)) < 9.5;
+
+    if (idx % 2 === 0 && !nearPatrolStage) {
       builder.add('cyl', 0, 0, 0, 0.72, 0.72, 0.88, '#cfa468', { force: true });
       builder.add('dome', 0, 0, 0.88, 0.46, 0.46, 0.22, '#6a7072', { force: true });
       builder.add('cyl', 0, -0.22, 0.96, 0.09, 0.09, 0.52, '#485056', { rx: 0.95, force: true });
@@ -750,6 +852,7 @@ export function buildInstancedMonuments(
     drawCalls,
     totalInstances,
     coveredDomainIds,
+    obstacles: builder.obstacles,
     dispose: () => {
       for (const g of disposableGeoms) g.dispose();
       material.dispose();

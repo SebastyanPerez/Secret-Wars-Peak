@@ -1,7 +1,11 @@
 import * as THREE from 'three';
 import { DOMAIN_BY_ID } from '../data/domains';
 import type { FactionFilter, PlanetLook } from '../state/appState';
-import { ActorScenePool, type ProjectedActorTag } from './ActorScenePool';
+import {
+  ActorScenePool,
+  computeDomainStages,
+  type ProjectedActorTag,
+} from './ActorScenePool';
 import { DomainStateMachine, STATE_TEX_ROWS, STATE_TEX_WIDTH } from './DomainStateMachine';
 import { FactionArcs3D } from './FactionArcs3D';
 import {
@@ -392,9 +396,15 @@ export class BattleworldEngine {
     this.disposableGeometries.push(shardsGeom, oceanGeom);
     this.disposableMaterials.push(shardsMat, oceanMat);
 
-    // 3. GPU-Driven Instanced Monuments for Domains 1..40 + Continuous Great Wall of El Escudo (#41)
+    // 3. Shared Collision-Free Battle Stage Plazas + GPU-Driven Instanced Monuments
+    const stages = computeDomainStages(geoField);
     const tierBudget = getTierBudget(this.qualityTier);
-    this.monuments = buildInstancedMonuments(geoField, this.sharedUniforms, tierBudget.monumentDensity);
+    this.monuments = buildInstancedMonuments(
+      geoField,
+      this.sharedUniforms,
+      tierBudget.monumentDensity,
+      stages
+    );
 
     // 4. Orbital Celestial Skull Moon (#42 Knowhere)
     this.knowhereMoon = new KnowhereMoon(this.sharedUniforms);
@@ -410,7 +420,7 @@ export class BattleworldEngine {
     this.scene.add(this.monuments.group, this.knowhereMoon.mesh, this.factionArcs.lineSegments);
 
     // 6. Streaming 12-Bone Character Battle Diorama Pool (hydrates ONLY the active zoomed-in domain)
-    this.actorPool = new ActorScenePool(geoField, this.sharedUniforms);
+    this.actorPool = new ActorScenePool(geoField, this.sharedUniforms, stages);
     this.scene.add(this.actorPool.group);
 
     this.domainState.assembled = true;

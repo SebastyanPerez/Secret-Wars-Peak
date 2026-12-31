@@ -39,6 +39,14 @@ export class GlobeCamera {
   public flat = 0;
   public flatTarget = 0;
   public autoSpin = true;
+  /** Free 360° perspective azimuth around focus point (radians, 0 = looking North) */
+  public orbitYaw = 0;
+  public orbitYawTarget = 0;
+  /** User pitch offset in radians added to base zoom tilt (allows inspecting monuments from low/high angles) */
+  public orbitPitchOffset = 0;
+  public orbitPitchTarget = 0;
+  /** When true, primary 1-finger / left-click drag orbits perspective 360° instead of panning */
+  public orbitDragMode = false;
   public targetInsets: ViewportInsets = { left: 0, right: 0, top: 0, bottom: 0 };
   public currentInsets: ViewportInsets = { left: 0, right: 0, top: 0, bottom: 0 };
 
@@ -51,8 +59,9 @@ export class GlobeCamera {
   private width = 1;
   private height = 1;
   private velocity = { x: 0, y: 0 };
+  private zoomVelocity = 0;
   private flight: FlightTween | null = null;
-  private pointers = new Map<number, { x: number; y: number }>();
+  private pointers = new Map<number, { x: number; y: number; orbit: boolean }>();
   private pinchPrevDist = 0;
   public pointerMovedPx = 0;
 
@@ -66,6 +75,7 @@ export class GlobeCamera {
     north: new THREE.Vector3(),
     up: new THREE.Vector3(),
   };
+  private readonly _orbitForward = new THREE.Vector3();
   private readonly _raycaster = new THREE.Raycaster();
   private readonly _ndc = new THREE.Vector2();
   private readonly _pickSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 1.012);
@@ -87,7 +97,13 @@ export class GlobeCamera {
       } catch {
         // Synthetic events in tests may not have active pointer IDs
       }
-      this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const isOrbitGesture =
+        this.orbitDragMode ||
+        e.button === 2 ||
+        e.button === 1 ||
+        e.shiftKey ||
+        e.altKey;
+      this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, orbit: isOrbitGesture });
       this.pinchPrevDist = 0;
       if (this.pointers.size === 1) {
         this.pointerMovedPx = 0;
@@ -112,15 +128,21 @@ export class GlobeCamera {
         const [a, b] = [...this.pointers.values()];
         const dist = Math.hypot(a.x - b.x, a.y - b.y);
         if (this.pinchPrevDist > 0 && dist > 0) {
-          this.zoomBy(Math.log(dist / this.pinchPrevDist) * 0.58);
+          this.zoomBy(Math.log(dist / this.pinchPrevDist) * 0.65);
         }
         this.pinchPrevDist = dist;
         this.pointerMovedPx = 100;
       }
 
-      this.dragByPixels(dx / this.pointers.size, dy / this.pointers.size);
-      this.velocity.x = dx;
-      this.velocity.y = dy;
+      if (rec.orbit && this.pointers.size === 1) {
+        this.orbitByPixels(dx, dy);
+        this.velocity.x = 0;
+        this.velocity.y = 0;
+      } else {
+        this.dragByPixels(dx / this.pointers.size, dy / this.pointers.size);
+        this.velocity.x = dx;
+        this.velocity.y = dy;
+      }
       this.onWake();
     };
 
@@ -134,8 +156,23 @@ export class GlobeCamera {
       e.preventDefault();
       this.flight = null;
       this.autoSpin = false;
-      this.zoomBy(-e.deltaY * (e.deltaMode ? 0.03 : 0.0011));
+      const rawStep =
+        e.deltaMode === 1
+          ? -e.deltaY * 0.045
+          : e.deltaMode === 2
+            ? -e.deltaY * 0.25
+            : -THREE.MathUtils.clamp(e.deltaY, -180, 180) * 0.00145;
+      if (this.reducedMotionFn()) {
+        this.zoomBy(rawStep);
+      } else {
+        this.zoomBy(rawStep * 0.55);
+        this.zoomVelocity = THREE.MathUtils.clamp(this.zoomVelocity + rawStep * 2.6, -3.2, 3.2);
+      }
       this.onWake();
+    };
+
+    const onContextMenu = (e: MouseEvent) => {
+      e.preventDefault();
     };
 
     el.addEventListener('pointerdown', onPointerDown);
@@ -143,6 +180,7 @@ export class GlobeCamera {
     el.addEventListener('pointerup', onPointerUp);
     el.addEventListener('pointercancel', onPointerUp);
     el.addEventListener('wheel', onWheel, { passive: false });
+    el.addEventListener('contextmenu', onContextMenu);
 
     this.detachListeners = () => {
       el.removeEventListener('pointerdown', onPointerDown);
@@ -150,6 +188,7 @@ export class GlobeCamera {
       el.removeEventListener('pointerup', onPointerUp);
       el.removeEventListener('pointercancel', onPointerUp);
       el.removeEventListener('wheel', onWheel);
+      el.removeEventListener('contextmenu', onContextMenu);
     };
   }
 
@@ -195,9 +234,43 @@ export class GlobeCamera {
     const flatLatRate = (90 / FLAT_HALF_H) * pxWorld;
     const f = this.flat;
 
-    const dLon = -dx * ((1 - f) * (sphereRate / Math.max(0.35, Math.cos(this.view.lat * DEG2RAD))) + f * flatLonRate);
-    const dLat = dy * ((1 - f) * sphereRate + f * flatLatRate);
+    // Rotate screen drag vector by current orbitYaw so dragging always matches the cursor's screen direction!
+    const cy = Math.cos(this.orbitYaw);
+    const sy = Math.sin(this.orbitYaw);
+    const eastDrag = dx * cy - dy * sy;
+    const northDrag = dx * sy + dy * cy;
+
+    const dLon =
+      -eastDrag *
+      ((1 - f) * (sphereRate / Math.max(0.35, Math.cos(this.view.lat * DEG2RAD))) + f * flatLonRate);
+    const dLat = northDrag * ((1 - f) * sphereRate + f * flatLatRate);
     this.panByDegrees(dLon, dLat);
+  }
+
+  /**
+   * Orbits camera 360° around the current focal point and tilts perspective elevation.
+   */
+  public orbitByPixels(dx: number, dy: number): void {
+    this.autoSpin = false;
+    this.orbitYawTarget -= dx * 0.0068;
+    if (this.orbitYawTarget > Math.PI || this.orbitYawTarget < -Math.PI) {
+      const wrapped = ((((this.orbitYawTarget + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI;
+      const delta = wrapped - this.orbitYawTarget;
+      this.orbitYawTarget = wrapped;
+      this.orbitYaw += delta;
+    }
+    this.orbitPitchTarget = THREE.MathUtils.clamp(
+      this.orbitPitchTarget - dy * 0.0052,
+      -26 * DEG2RAD,
+      54 * DEG2RAD
+    );
+    this.onWake();
+  }
+
+  public resetOrbit(): void {
+    this.orbitYawTarget = 0;
+    this.orbitPitchTarget = 0;
+    this.onWake();
   }
 
   public computeDistance(): number {
@@ -233,6 +306,9 @@ export class GlobeCamera {
     this.autoSpin = false;
     this.velocity.x = 0;
     this.velocity.y = 0;
+    this.zoomVelocity = 0;
+    this.orbitYawTarget = 0;
+    this.orbitPitchTarget = 0;
 
     if (this.reducedMotionFn() || durationSec <= 0.01) {
       this.view = { ...dest, lon: wrapLonDeg(dest.lon) };
@@ -279,6 +355,30 @@ export class GlobeCamera {
       this.flat = this.flatTarget;
     }
 
+    const yawDiff = this.orbitYawTarget - this.orbitYaw;
+    if (Math.abs(yawDiff) > 0.0004) {
+      this.orbitYaw += yawDiff * (reduced ? 1 : 1 - Math.exp(-dt * 11));
+      moving = true;
+    } else {
+      this.orbitYaw = this.orbitYawTarget;
+    }
+
+    const pitchDiff = this.orbitPitchTarget - this.orbitPitchOffset;
+    if (Math.abs(pitchDiff) > 0.0004) {
+      this.orbitPitchOffset += pitchDiff * (reduced ? 1 : 1 - Math.exp(-dt * 11));
+      moving = true;
+    } else {
+      this.orbitPitchOffset = this.orbitPitchTarget;
+    }
+
+    if (!this.flight && Math.abs(this.zoomVelocity) > 0.002) {
+      this.view.zoom = THREE.MathUtils.clamp(this.view.zoom + this.zoomVelocity * dt, 0, 1.5);
+      this.zoomVelocity *= Math.exp(-dt * 10.5);
+      moving = true;
+    } else if (this.zoomVelocity !== 0) {
+      this.zoomVelocity = 0;
+    }
+
     if (this.flight) {
       const fl = this.flight;
       fl.elapsed = Math.min(fl.duration, fl.elapsed + dt);
@@ -315,7 +415,8 @@ export class GlobeCamera {
     }
 
     const z = this.view.zoom;
-    const tiltRad = 56 * DEG2RAD * THREE.MathUtils.smoothstep(z, 0.25, 0.96);
+    const baseTiltRad = 56 * DEG2RAD * THREE.MathUtils.smoothstep(z, 0.25, 0.96);
+    const tiltRad = THREE.MathUtils.clamp(baseTiltRad + this.orbitPitchOffset, 0, 76 * DEG2RAD);
     const flatCenterPull = this.flat * (1 - THREE.MathUtils.smoothstep(z, 0, 0.45));
     const wideFlatPull = this.camera.aspect > 1.2 ? flatCenterPull : 0;
 
@@ -332,12 +433,24 @@ export class GlobeCamera {
     this.surfaceNorth.copy(this._frame.north);
     this.surfaceEast.copy(this._frame.east);
 
+    // 360° perspective forward direction in tangent plane (orbitYaw = 0 -> North)
+    this._orbitForward
+      .set(0, 0, 0)
+      .addScaledVector(this._frame.north, Math.cos(this.orbitYaw))
+      .addScaledVector(this._frame.east, Math.sin(this.orbitYaw))
+      .normalize();
+
     this.camera.position
       .copy(this._frame.position)
       .addScaledVector(this._frame.up, dist * Math.cos(tiltRad))
-      .addScaledVector(this._frame.north, -dist * Math.sin(tiltRad));
+      .addScaledVector(this._orbitForward, -dist * Math.sin(tiltRad));
 
-    this.camera.up.copy(this._frame.north).addScaledVector(this._frame.up, 0.001).normalize();
+    // Exact orthogonal camera-up vector (zero gimbal lock from tilt = 0° overhead to 76° hero angle!)
+    this.camera.up
+      .set(0, 0, 0)
+      .addScaledVector(this._orbitForward, Math.cos(tiltRad))
+      .addScaledVector(this._frame.up, Math.sin(tiltRad) + 0.001)
+      .normalize();
     this.camera.lookAt(this._frame.position);
 
     const offsetX = (this.currentInsets.right - this.currentInsets.left) * 0.5;

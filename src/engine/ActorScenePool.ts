@@ -16,7 +16,12 @@ import {
   RAD2DEG,
   type SurfaceFrame,
 } from './GlobeProjection';
-import { shieldLatAtLon } from './InstancedMonuments';
+import {
+  angularDistanceRad,
+  extractHeroLandmarkObstacles,
+  shieldLatAtLon,
+  type StageClearingZone,
+} from './InstancedMonuments';
 import { KNOWHERE_ORBIT } from './KnowhereMoon';
 
 export const BONE_COUNT = 12;
@@ -709,20 +714,17 @@ function getRigForActor(look: ActorAppearance): RigDefinition {
   return buildHumanoidRig(look);
 }
 
-export interface DomainStagePlacement {
-  domainId: number;
-  lon: number;
-  lat: number;
-  scale: number;
-  upOffset: number;
-}
+export type DomainStagePlacement = StageClearingZone;
 
 /**
- * Finds a flat, border-safe clearing inside each surface domain (1..40),
- * places #41 on The Shield's battlements, and #42 on Knowhere's orbital docking ring.
+ * Finds a flat, border-safe, AND monument-collision-free clearing inside each surface domain (1..40),
+ * preferring the southern camera-facing side so iconic landmarks rise behind the characters instead of
+ * occluding them; places #41 on a tower-free stretch of The Shield's upper walkway, and #42 on Knowhere's
+ * open forward orbital landing plaza.
  */
 export function computeDomainStages(field: DecodedGeoField): Map<number, DomainStagePlacement> {
   const stages = new Map<number, DomainStagePlacement>();
+  const heroObstaclesByDomain = extractHeroLandmarkObstacles();
 
   for (const dom of DOMAINS) {
     if (dom.id === 42) {
@@ -730,7 +732,7 @@ export function computeDomainStages(field: DecodedGeoField): Map<number, DomainS
         domainId: 42,
         lon: KNOWHERE_ORBIT.lon,
         lat: KNOWHERE_ORBIT.lat,
-        scale: 0.24,
+        scale: 0.16,
         upOffset: 0,
       });
       continue;
@@ -742,62 +744,87 @@ export function computeDomainStages(field: DecodedGeoField): Map<number, DomainS
         domainId: 41,
         lon: snappedLon,
         lat: shieldLatAtLon(snappedLon),
-        scale: 0.02,
-        upOffset: 0.027,
+        scale: 0.019,
+        // Walkable parapet top is 0.59 * 0.048 = 0.02832; 0.0292 places boots cleanly on top of the wall!
+        upOffset: 0.0292,
       });
       continue;
     }
 
     const landmarkScale = Math.min(0.115, Math.max(0.036, dom.innerRadius * 0.46));
-    const baseScale = Math.min(0.042, landmarkScale * 0.5);
-    let bestScore = -1e9;
+    const baseScale = Math.min(0.04, landmarkScale * 0.48);
+    const domainObstacles = heroObstaclesByDomain.get(dom.id) ?? [];
+
+    let bestScore = -1e12;
     let bestStage: DomainStagePlacement = {
       domainId: dom.id,
       lon: dom.lon,
-      lat: dom.lat,
-      scale: baseScale,
+      lat: Math.max(-84, dom.lat - landmarkScale * 1.65 * RAD2DEG),
+      scale: baseScale * 0.5,
       upOffset: 0,
     };
 
-    for (const shrink of [1, 0.8, 0.64]) {
-      for (let angDeg = 0; angDeg <= 180; angDeg += 18) {
-        for (const side of angDeg % 180 ? [-1, 1] : [1]) {
-          for (let distMul = 1.1; distMul <= 2.15; distMul += 0.3) {
+    for (const shrink of [1, 0.82, 0.65, 0.5, 0.36]) {
+      const s = baseScale * shrink;
+      // Full combat arena radius covering [-2.15, +2.15] * s + character body radius
+      const arenaRadiusRad = s * 2.35;
+
+      for (let angDeg = 0; angDeg <= 180; angDeg += 15) {
+        for (const side of angDeg === 0 || angDeg === 180 ? [1] : [-1, 1]) {
+          for (const distMul of [1.25, 1.55, 1.85, 2.2, 2.55, 2.9]) {
             const radAng = (side * angDeg - 90) * DEG2RAD;
             const lat = dom.lat + Math.sin(radAng) * distMul * landmarkScale * RAD2DEG;
             if (Math.abs(lat) > 85) continue;
-            const lon =
+            const rawLon =
               dom.lon +
               (Math.cos(radAng) * distMul * landmarkScale * RAD2DEG) /
                 Math.max(0.2, Math.cos(lat * DEG2RAD));
-            const s = baseScale * shrink;
+            const lon = ((((rawLon + 180) % 360) + 360) % 360) - 180;
+
+            if (field.domainAt(lon, lat) !== dom.id) continue;
+
+            // Check clearance against every fixed hero monument in this domain
+            let minHeroClearance = 9;
+            for (const obs of domainObstacles) {
+              const dist = angularDistanceRad(lon, lat, obs.lonDeg, obs.latDeg);
+              const clearance = dist - (obs.radiusRad + arenaRadiusRad);
+              if (clearance < minHeroClearance) {
+                minHeroClearance = clearance;
+              }
+            }
 
             let minEdge = 9;
             let minH = 9;
             let maxH = 0;
             for (let k = 0; k < 8; k++) {
               const a = (k / 8) * Math.PI * 2;
-              const sLat = lat + Math.sin(a) * 1.4 * s * RAD2DEG;
+              const sLat = lat + Math.sin(a) * 1.45 * s * RAD2DEG;
               const sLon =
-                lon + (Math.cos(a) * 2.2 * s * RAD2DEG) / Math.max(0.2, Math.cos(lat * DEG2RAD));
+                lon + (Math.cos(a) * 2.15 * s * RAD2DEG) / Math.max(0.2, Math.cos(lat * DEG2RAD));
               const h = field.groundBilinearAt(sLon, sLat);
-              const edge = field.domainAt(sLon, sLat) === dom.id ? field.edgeDistAt(sLon, sLat) : -0.05;
+              const edge = field.domainAt(sLon, sLat) === dom.id ? field.edgeDistAt(sLon, sLat) : -0.04;
               if (edge < minEdge) minEdge = edge;
               if (h < minH) minH = h;
               if (h > maxH) maxH = h;
             }
 
+            const heroPenalty = minHeroClearance < 0 ? -500 + minHeroClearance * 4000 : Math.min(minHeroClearance, 0.025) * 18;
+            const borderScore = minEdge < 0 ? minEdge * 180 : Math.min(minEdge, 0.022) * 65;
+            // Strongly prefer angDeg near 0 (due South of the monument) so the monument stands BEHIND the fighters!
+            const cameraBackdropBonus = -(angDeg / 180) * 2.1;
             const score =
-              Math.min(minEdge, 0.02) * 60 -
-              (angDeg / 180) * 1.2 -
-              Math.abs(distMul - 1.45) * 0.25 -
-              (maxH - minH) * 0.6 -
-              (1 - shrink) * 1.1;
+              heroPenalty +
+              borderScore +
+              cameraBackdropBonus -
+              Math.abs(distMul - 1.65) * 0.28 -
+              (maxH - minH) * 0.7 -
+              (1 - shrink) * 1.15;
+
             if (score > bestScore) {
               bestScore = score;
               bestStage = {
                 domainId: dom.id,
-                lon: ((((lon + 180) % 360) + 360) % 360) - 180,
+                lon,
                 lat,
                 scale: s,
                 upOffset: 0,
@@ -997,6 +1024,16 @@ export interface ActorPoolDiagnostics {
   boneTextureBytes: number;
 }
 
+export interface ActiveActorSpatialFootprint {
+  name: string;
+  domainId: number;
+  lonDeg: number;
+  latDeg: number;
+  radiusRad: number;
+  baseUpWorld: number;
+  moonLocal?: [number, number, number];
+}
+
 /**
  * Streaming 12-bone character diorama pool.
  * Unlike standard implementations that keep 42 separate actor meshes permanently in memory,
@@ -1036,9 +1073,13 @@ export class ActorScenePool {
   };
   private readonly _projVec = new THREE.Vector3();
 
-  constructor(field: DecodedGeoField, sharedUniforms: Record<string, THREE.IUniform>) {
+  constructor(
+    field: DecodedGeoField,
+    sharedUniforms: Record<string, THREE.IUniform>,
+    precomputedStages?: Map<number, DomainStagePlacement>
+  ) {
     this.field = field;
-    this.stages = computeDomainStages(field);
+    this.stages = precomputedStages ?? computeDomainStages(field);
     this.group.name = 'streaming-actor-scene-pool';
 
     this.boneTexture = new THREE.DataTexture(
@@ -1088,9 +1129,9 @@ export class ActorScenePool {
     if (!st) return null;
     return {
       lon: st.lon,
-      lat: THREE.MathUtils.clamp(st.lat + st.scale * 26, -76, 78),
+      lat: THREE.MathUtils.clamp(st.lat + st.scale * 8, -76, 78),
       zoom: Math.min(1.45, Math.max(0.95, Math.log(0.36 / st.scale) / 1.966)),
-      alt: st.upOffset + st.scale * 0.45,
+      alt: st.upOffset + st.scale * 0.55,
     };
   }
 
@@ -1106,6 +1147,46 @@ export class ActorScenePool {
       hydrationCount: this.hydrationCount,
       boneTextureBytes: this.boneData.byteLength,
     };
+  }
+
+  public stepActiveDomain(dt: number): void {
+    if (this.activeTroupe) {
+      this.stepTroupe(this.activeTroupe, dt, false);
+    }
+  }
+
+  public getActiveActorFootprints(): ActiveActorSpatialFootprint[] {
+    const troupe = this.activeTroupe;
+    if (!troupe) return [];
+    const st = troupe.stage;
+
+    return troupe.actors.map((actor) => {
+      if (troupe.domainId === 42) {
+        return {
+          name: actor.name,
+          domainId: 42,
+          lonDeg: st.lon,
+          latDeg: st.lat,
+          radiusRad: st.scale * 0.24,
+          baseUpWorld: 0,
+          moonLocal: [
+            actor.x * st.scale,
+            -0.91 + this._actorFlightLift(actor, troupe) * st.scale,
+            0.62 - actor.y * st.scale * 0.55,
+          ],
+        };
+      }
+
+      const [lonDeg, latDeg] = this._actorGeoLonLat(st, actor);
+      return {
+        name: actor.name,
+        domainId: troupe.domainId,
+        lonDeg,
+        latDeg,
+        radiusRad: st.scale * actor.heightScale * 0.22,
+        baseUpWorld: st.upOffset + this._actorFlightLift(actor, troupe) * st.scale,
+      };
+    });
   }
 
   /**
@@ -1903,9 +1984,10 @@ export class ActorScenePool {
 
     const anchorDst = rowOffset + 36 * 4;
     if (troupe.domainId === 42) {
+      // Place Guardians on Knowhere's open forward golden orbital plaza (z = 0.62, y = -0.91), completely outside the Celestial skull!
       this.boneData[anchorDst] = actor.x * st.scale;
-      this.boneData[anchorDst + 1] = -0.86;
-      this.boneData[anchorDst + 2] = 0.26 - actor.y * st.scale * 0.65;
+      this.boneData[anchorDst + 1] = -0.91;
+      this.boneData[anchorDst + 2] = 0.62 - actor.y * st.scale * 0.55;
       this.boneData[anchorDst + 3] = st.scale * actor.heightScale;
     } else {
       const [lon, lat] = this._actorGeoLonLat(st, actor);
@@ -2036,8 +2118,8 @@ export class ActorScenePool {
         this._projVec
           .set(
             actor.x * stage.scale,
-            -0.86 + headHeight,
-            0.26 - actor.y * stage.scale * 0.65
+            -0.91 + headHeight,
+            0.62 - actor.y * stage.scale * 0.55
           )
           .applyMatrix4(opts.moonMatrixWorld);
       } else {

@@ -95,21 +95,23 @@ export class KnowhereMoon {
 
   constructor(sharedUniforms: Record<string, THREE.IUniform>) {
     const parts: THREE.BufferGeometry[] = [
-      // Cranial vault & armored cheekbones
-      colorizeGeometry(new THREE.IcosahedronGeometry(0.92, 2).scale(0.88, 1.05, 0.96), '#9e95a0'),
-      colorizeGeometry(new THREE.BoxGeometry(1.08, 0.42, 0.55).translate(0, -0.36, 0.45), '#867f8c'),
-      colorizeGeometry(new THREE.BoxGeometry(1.36, 0.22, 0.48).translate(0, 0.15, 0.52), '#c2b6ae'),
+      // Cranial vault & armored cheekbones (lifted slightly so forward docking plaza sits completely clear)
+      colorizeGeometry(new THREE.IcosahedronGeometry(0.88, 2).scale(0.88, 1.02, 0.92).translate(0, 0.1, -0.06), '#9e95a0'),
+      colorizeGeometry(new THREE.BoxGeometry(1.04, 0.38, 0.5).translate(0, -0.28, 0.38), '#867f8c'),
+      colorizeGeometry(new THREE.BoxGeometry(1.34, 0.22, 0.46).translate(0, 0.22, 0.46), '#c2b6ae'),
       // Golden Celestial brow crest & ear guards
-      colorizeGeometry(new THREE.BoxGeometry(0.18, 1.15, 0.65).translate(0, 0.32, 0.36), '#c49642'),
-      colorizeGeometry(new THREE.CylinderGeometry(0.32, 0.32, 1.75, 10).rotateZ(Math.PI / 2), '#b98f42'),
+      colorizeGeometry(new THREE.BoxGeometry(0.18, 1.12, 0.62).translate(0, 0.38, 0.3), '#c49642'),
+      colorizeGeometry(new THREE.CylinderGeometry(0.3, 0.3, 1.72, 10).rotateZ(Math.PI / 2).translate(0, 0.08, -0.04), '#b98f42'),
       // Left dark eye socket & Right glowing amber mining colony eye!
-      colorizeGeometry(new THREE.SphereGeometry(0.2, 10, 8).translate(-0.34, 0.08, 0.78), '#221c28'),
-      colorizeGeometry(new THREE.SphereGeometry(0.2, 10, 8).translate(0.34, 0.08, 0.78), '#ff9828', 1.0),
-      // Severed neck docking ring & mining cables beneath
-      colorizeGeometry(new THREE.TorusGeometry(0.72, 0.08, 6, 18).rotateX(Math.PI / 2).translate(0, -0.92, 0), '#c49642'),
-      colorizeGeometry(new THREE.CylinderGeometry(0.08, 0.06, 0.65, 6).translate(-0.22, -1.25, 0.1), '#585064'),
-      colorizeGeometry(new THREE.CylinderGeometry(0.08, 0.06, 0.75, 6).translate(0.2, -1.28, -0.1), '#7c4c38'),
-      colorizeGeometry(new THREE.SphereGeometry(0.09, 8, 6).translate(0, -1.15, 0.25), '#7ee0ff', 0.9),
+      colorizeGeometry(new THREE.SphereGeometry(0.19, 10, 8).translate(-0.34, 0.15, 0.72), '#221c28'),
+      colorizeGeometry(new THREE.SphereGeometry(0.19, 10, 8).translate(0.34, 0.15, 0.72), '#ff9828', 1.0),
+      // Severed neck docking ring + Open Forward Orbital Plaza where the Guardians fight unobstructed!
+      colorizeGeometry(new THREE.TorusGeometry(0.72, 0.075, 6, 18).rotateX(Math.PI / 2).translate(0, -0.88, -0.04), '#c49642'),
+      colorizeGeometry(new THREE.CylinderGeometry(0.56, 0.48, 0.08, 14).translate(0, -0.96, 0.62), '#6d6578'),
+      colorizeGeometry(new THREE.TorusGeometry(0.56, 0.04, 6, 18).rotateX(Math.PI / 2).translate(0, -0.92, 0.62), '#e2b049', 0.35),
+      colorizeGeometry(new THREE.CylinderGeometry(0.08, 0.06, 0.62, 6).translate(-0.22, -1.24, 0.05), '#585064'),
+      colorizeGeometry(new THREE.CylinderGeometry(0.08, 0.06, 0.72, 6).translate(0.2, -1.26, -0.12), '#7c4c38'),
+      colorizeGeometry(new THREE.SphereGeometry(0.09, 8, 6).translate(0, -1.14, 0.2), '#7ee0ff', 0.9),
     ];
 
     const merged = mergeGeometries(parts, false);
