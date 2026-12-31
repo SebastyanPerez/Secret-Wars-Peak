@@ -8,7 +8,7 @@
 [![Vite 6](https://img.shields.io/badge/Vite_6-ES2022-646CFF?style=for-the-badge&logo=vite&logoColor=white)](vite.config.ts)
 [![Preact + Signals](https://img.shields.io/badge/Preact_+_Signals-~5.5_KB-673AB8?style=for-the-badge&logo=preact&logoColor=white)](package.json)
 [![Three.js WebGL2](https://img.shields.io/badge/Three.js-WebGL2_GLSL-049EF4?style=for-the-badge&logo=threedotjs&logoColor=white)](package.json)
-[![Vitest](https://img.shields.io/badge/Tests-48%2F48_Passing-2FD685?style=for-the-badge&logo=vitest&logoColor=050a08)](tests/)
+[![Vitest](https://img.shields.io/badge/Tests-51%2F51_Passing-2FD685?style=for-the-badge&logo=vitest&logoColor=050a08)](tests/)
 [![Vercel Edge](https://img.shields.io/badge/Deploy-Vercel_Edge_PWA-000000?style=for-the-badge&logo=vercel&logoColor=white)](vercel.json)
 
 <p align="center">

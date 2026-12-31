@@ -15,7 +15,8 @@
 - [x] **Fase 7:** Interfaz Adaptativa Dual — Cockpit de Escritorio + Bottom Sheet Táctil Móvil + Catálogo de Islas (`4/4` tests en verde).
 - [x] **Fase 8:** Dossier con Radar SVG OHOTMU + Arena «Choque de Dominios 1v1» (*Lazy*) + Recorrido Guiado de 6 Actos (*Lazy*) (`3/3` tests en verde).
 - [x] **Fase 9:** Paleta de Comandos de Escritorio (`Ctrl + K`), Sintetizador WebAudio Kintsugi (`0 KB` MP3) y Modal de Créditos (`4/4` tests en verde).
-- [x] **Fase 10:** Auditoría E2E de Memoria en Vivo (`14.89 MB` arranque / `19.05 MB` escena 3D activa en `ego-lite`), Gate de Presupuesto de Producción (`dist/`) y Configuración Vercel (`4/4` tests en verde — **`48/48` totales**).
+- [x] **Fase 10:** Auditoría E2E de Memoria en Vivo (`14.89 MB` arranque / `19.05 MB` escena 3D activa en `ego-lite`), Gate de Presupuesto de Producción (`dist/`) y Configuración Vercel (`4/4` tests en verde).
+- [x] **Fase 11 (Pulido UX & Colisiones 3D):** Giro fluido con ratón, Rueda de Zoom amortiguada, Órbita de Perspectiva `360°`, HUD minimalista colapsable y Plazas despejadas con `0` colisiones personaje-estructura en los 42 territorios (`3/3` tests en verde — **`51/51` totales**).
 
 ---
 
